@@ -117,7 +117,7 @@ export const shareSize = { width: 1200, height: 630 };
  */
 export function shareMeta(url: string, title: string, description: string) {
   return {
-    openGraph: { type: "website" as const, siteName: "Gitanjali Dance Academy", locale: "en_IN", url, title, description },
+    openGraph: { type: "website" as const, siteName: "Gitanjali Dance Academy", locale: "en_IN", url: siteUrl + url, title, description },
     twitter: { card: "summary_large_image" as const, title, description },
   };
 }

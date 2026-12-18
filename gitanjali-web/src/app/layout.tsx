@@ -18,7 +18,8 @@ const shoulders = Big_Shoulders({ subsets: ["latin"], variable: "--font-big-shou
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  // Next adds the base path (GitHub Pages preview) to image URLs itself, so the base is the bare origin there.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_PATH ? new URL(siteUrl).origin : siteUrl),
   // The GitHub Pages preview is for review only: keep it out of search results.
   ...(process.env.PAGES_PREVIEW === "1" ? { robots: { index: false, follow: false } } : {}),
   title: {
