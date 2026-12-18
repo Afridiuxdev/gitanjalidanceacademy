@@ -1,0 +1,67 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: gitanjali-api
+  # Local secrets (DB_USER, DB_PASSWORD, ...) live in a gitignored .env file next to pom.xml
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:gitanjali}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema (src/main/resources/db/migration); Hibernate never changes it
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 8MB
+
+app:
+  timezone: Asia/Kolkata
+  upload-dir: ${UPLOAD_DIR:uploads}
+  admin:
+    # First admin is created from these when no admin exists yet
+    username: ${ADMIN_USERNAME:}
+    password: ${ADMIN_PASSWORD:}
+    # 32+ random characters; keeps admins signed in across API restarts
+    token-secret: ${ADMIN_TOKEN_SECRET:}
+    session-hours: 12
+    # true in production (HTTPS)
+    cookie-secure: ${COOKIE_SECURE:false}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:3100}
+  leads:
+    # Max lead submissions per IP address per window
+    rate-limit: 8
+    rate-window-minutes: 10
+    # A repeat submission from the same phone within this window updates the existing lead
+    dedupe-minutes: 30
+  razorpay:
+    # Online payments stay off until both keys are set (test keys start with rzp_test_)
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    # Set in Razorpay Dashboard > Webhooks; events: order.paid, payment_link.paid, payment_link.expired, payment_link.cancelled
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    base-url: https://api.razorpay.com/v1
+  fees:
+    # Monthly fees fall due on this day of the month
+    due-day: ${FEES_DUE_DAY:10}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

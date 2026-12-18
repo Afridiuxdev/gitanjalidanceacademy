@@ -1,0 +1,25 @@
+# Caddy gets and renews the HTTPS certificate on its own (DNS must point at this server first).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API and uploaded photos
+	@api path /api/* /uploads/*
+	handle @api {
+		reverse_proxy api:8080
+	}
+
+	# Website and admin
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+# Send www (or the bare domain, if DOMAIN is the www one) to the main address.
+{$WWW_DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Classical: Royal Heritage */
+  --color-maroon: #5c0f1b;
+  --color-maroon-deep: #3a0710;
+  --color-gold: #d4a24c;
+  --color-gold-soft: #e9c98a;
+  --color-silk: #f8eadf;
+  --color-ink: #2a0b0f;
+  --color-temple: #1e4a3b;
+
+  /* Freestyle: Urban Neon */
+  --color-void: #000000;
+  --color-chalk: #f4f4f0;
+  --color-magenta: #ff2bd6;
+  --color-cyan: #2ef2ff;
+  --color-concrete: #1c1c1f;
+  --color-smoke: #8a8a90;
+
+  --font-rozha: var(--font-rozha-one);
+  --font-spectral: var(--font-spectral-serif);
+  --font-shoulders: var(--font-big-shoulders);
+  --font-archivo: var(--font-archivo-sans);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Classical ---------- */
+
+[data-theme="classical"] {
+  background: var(--color-silk);
+  color: var(--color-ink);
+  font-family: var(--font-spectral), Georgia, serif;
+  --focus: var(--color-gold);
+}
+
+/* Gopuram border band: the signature element of the classical pages */
+.temple-band {
+  height: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='18' viewBox='0 0 32 18'%3E%3Cpath d='M0 18H6V14H9V10H12V6L16 2L20 6V10H23V14H26V18H32Z' fill='%23d4a24c'/%3E%3Ccircle cx='16' cy='11' r='1.6' fill='%235c0f1b'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: bottom left;
+}
+.temple-band--down {
+  transform: scaleY(-1);
+}
+
+.arch {
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+}
+.arch-frame {
+  outline: 1px solid var(--color-gold);
+  outline-offset: 10px;
+}
+
+.kolam-dots {
+  background-color: var(--color-maroon-deep);
+  background-image: radial-gradient(circle, rgb(212 162 76 / 0.45) 1.4px, transparent 1.6px);
+  background-size: 18px 18px;
+}
+
+/* ---------- Freestyle ---------- */
+
+[data-theme="freestyle"] {
+  background: var(--color-void);
+  color: var(--color-chalk);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  --focus: var(--color-cyan);
+}
+
+.outline-type {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-chalk);
+}
+.outline-type--magenta {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-magenta);
+}
+
+.halftone {
+  background-color: var(--color-concrete);
+  background-image: radial-gradient(circle, rgb(255 43 214 / 0.55) 1.2px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+
+.ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker 28s linear infinite;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 4px);
+}
+
+/* ---------- Shared ---------- */
+
+:focus-visible {
+  outline: 2px solid var(--focus, #d4a24c);
+  outline-offset: 3px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ticker {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

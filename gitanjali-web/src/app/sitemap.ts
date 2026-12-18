@@ -1,0 +1,10 @@
+import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/seo";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: `${siteUrl}/`, changeFrequency: "monthly", priority: 1 },
+    { url: `${siteUrl}/classical`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/freestyle`, changeFrequency: "weekly", priority: 0.9 },
+  ];
+}
