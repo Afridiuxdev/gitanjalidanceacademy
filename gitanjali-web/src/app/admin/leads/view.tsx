@@ -74,8 +74,7 @@ function Leads() {
   const path = useMemo(() => {
     const sp = new URLSearchParams({ page: String(page), size: "25" });
     if (status) sp.set("status", status);
-    // "choreography" is an enquiry type, not a style
-    if (style === "choreography") sp.set("intent", "CHOREOGRAPHY");
+    if (style === "choreography" || style === "whatsapp") sp.set("intent", style.toUpperCase());
     else if (style) sp.set("style", style);
     if (query) sp.set("q", query);
     return `/api/admin/leads?${sp}`;
@@ -86,7 +85,7 @@ function Leads() {
 
   return (
     <>
-      <PageHeader title="Leads" description="Trial bookings, admission requests and choreography enquiries from the website." />
+      <PageHeader title="Leads" description="Trial bookings, admissions, choreography and WhatsApp enquiries from the website." />
 
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {[{ value: "", label: "All" }, ...LEAD_STATUSES].map((s) => (
@@ -110,6 +109,7 @@ function Leads() {
           <option value="classical">Classical classes</option>
           <option value="freestyle">Freestyle classes</option>
           <option value="choreography">Choreography</option>
+          <option value="whatsapp">WhatsApp enquiries</option>
         </select>
       </div>
 
@@ -133,11 +133,13 @@ function Leads() {
                     <span className="text-sm text-zinc-600">{prettyPhone(l.phone)}</span>
                   </span>
                   <span className="text-sm text-zinc-700">
-                    {l.intent === "CHOREOGRAPHY"
+                    {l.intent === "WHATSAPP" ? "WhatsApp enquiry" : l.intent === "CHOREOGRAPHY"
                       ? `Choreography: ${l.eventType ?? "event"}`
                       : `${l.programName ?? "No class chosen"}${l.mode ? `, ${MODE_LABEL[l.mode].toLowerCase()}` : ""}`}
                     <span className="block text-zinc-500">
-                      {l.intent === "CHOREOGRAPHY" ? (
+                      {l.intent === "WHATSAPP" ? (
+                        <span className="line-clamp-2 break-words">{l.batchPref}</span>
+                      ) : l.intent === "CHOREOGRAPHY" ? (
                         l.eventDate ? `On ${fmtDate(l.eventDate)}` : "Date not fixed"
                       ) : l.paidAmount ? (
                         <span className="font-semibold text-emerald-800">Paid {rupee(l.paidAmount)} online</span>
@@ -265,6 +267,7 @@ function LeadBody({
   }
 
   const choreo = shown.intent === "CHOREOGRAPHY";
+  const whatsapp = shown.intent === "WHATSAPP";
   const waText = `Hi ${shown.name.split(" ")[0]}, this is Geeta from Gitanjali Dance Academy. Thanks for your interest in ${
     choreo ? "choreography" : (shown.programName ?? "my classes")
   }!`;
@@ -282,14 +285,18 @@ function LeadBody({
 
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg bg-zinc-50 p-4 text-sm sm:grid-cols-3">
             <Info label="Wants">
-              {choreo ? `Choreography, ${shown.eventType ?? "event"}` : shown.intent === "ADMISSION" ? "To enrol" : "Free trial"}
+              {whatsapp ? "WhatsApp enquiry" : choreo ? `Choreography, ${shown.eventType ?? "event"}` : shown.intent === "ADMISSION" ? "To enrol" : "Free trial"}
             </Info>
             {shown.paidAmount != null && shown.paidAmount > 0 && (
               <Info label="Paid online">
                 <span className="font-semibold text-emerald-800">{rupee(shown.paidAmount)}</span>, {fmtDateTime(shown.paidAt)}
               </Info>
             )}
-            {choreo ? (
+            {whatsapp ? (
+              <div className="col-span-full break-words">
+                <Info label="Message">{shown.batchPref ?? "General enquiry"}</Info>
+              </div>
+            ) : choreo ? (
               <>
                 <Info label="Event date">{shown.eventDate ? fmtDate(shown.eventDate) : "Not fixed"}</Info>
                 <Info label="Dancers">{shown.groupSize ?? "Not sure"}</Info>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WhatsAppWidget } from "@/components/shared/whatsapp-widget";
 import Image from "next/image";
 import Link from "next/link";
 import { PolicyLinks } from "@/components/shared/policy-links";
@@ -125,6 +126,7 @@ export default async function ChoreographyPage() {
           </div>
         </section>
       </main>
+      <WhatsAppWidget number={d.academy.whatsappNumber} />
       <Footer d={d} />
     </div>
   );

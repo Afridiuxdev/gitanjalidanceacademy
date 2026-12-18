@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WhatsAppWidget } from "@/components/shared/whatsapp-widget";
 import Image from "next/image";
 import Link from "next/link";
 import { PolicyLinks } from "@/components/shared/policy-links";
@@ -60,6 +61,7 @@ export default async function FreestylePage() {
       </main>
       <Footer d={d} />
       <StickyCta style="freestyle" whatsapp={d.academy.whatsappNumber} />
+      <WhatsAppWidget number={d.academy.whatsappNumber} desktopOnly />
     </div>
   );
 }

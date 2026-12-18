@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { MusicToggle } from "@/components/shared/music-toggle";
 import { Archivo, Big_Shoulders, Rozha_One, Spectral } from "next/font/google";
 import { EnquiryProvider } from "@/components/shared/enquiry";
 import { getSiteData } from "@/lib/site-data";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </EnquiryProvider>
+        <MusicToggle />
       </body>
     </html>
   );

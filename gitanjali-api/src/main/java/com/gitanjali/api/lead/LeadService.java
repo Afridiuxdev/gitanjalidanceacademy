@@ -42,12 +42,13 @@ public class LeadService {
         String phone = normalisePhone(req.phone());
         LeadIntent intent = parse(LeadIntent.class, req.intent(), "intent");
         boolean choreography = intent == LeadIntent.CHOREOGRAPHY;
+        boolean classBooking = intent == LeadIntent.TRIAL || intent == LeadIntent.ADMISSION;
         Style style = blankToNull(req.style()) == null ? null : parse(Style.class, req.style(), "style");
-        if (style == null && !choreography) throw new IllegalArgumentException("Invalid style: " + req.style());
-        String programId = choreography ? null : blankToNull(req.programId());
+        if (style == null && classBooking) throw new IllegalArgumentException("Invalid style: " + req.style());
+        String programId = classBooking ? blankToNull(req.programId()) : null;
         Program program = programId == null ? null : programs.findById(programId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown class: " + programId));
-        ClassMode mode = choreography ? null : ClassMode.parse(req.mode());
+        ClassMode mode = classBooking ? ClassMode.parse(req.mode()) : null;
         if (mode == ClassMode.HOME) {
             if (!req.ageGroup().trim().toLowerCase(Locale.ROOT).startsWith("child")) {
                 throw new IllegalArgumentException("Home classes are for children. Teens and adults learn on video call.");
@@ -65,9 +66,10 @@ public class LeadService {
             }
         }
 
-        // A choreography enquiry and a class enquiry from the same phone stay separate leads.
+        // Only trial and admission requests may merge across intents.
         var existing = leads.findFirstByPhoneAndCreatedAtAfterOrderByCreatedAtDesc(phone, Instant.now().minus(dedupeWindow))
-                .filter(l -> (l.getIntent() == LeadIntent.CHOREOGRAPHY) == choreography);
+                .filter(l -> l.getIntent() == intent || (classBooking &&
+                        (l.getIntent() == LeadIntent.TRIAL || l.getIntent() == LeadIntent.ADMISSION)));
         Lead lead = existing.orElseGet(Lead::new);
         boolean created = existing.isEmpty();
 

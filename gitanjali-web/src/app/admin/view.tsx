@@ -129,7 +129,7 @@ export default function DashboardPage() {
                         {l.name}
                       </Link>
                       <p className="truncate text-sm text-zinc-600">
-                        {l.intent === "CHOREOGRAPHY"
+                        {l.intent === "WHATSAPP" ? "WhatsApp enquiry" : l.intent === "CHOREOGRAPHY"
                           ? "Choreography enquiry"
                           : `${l.intent === "ADMISSION" ? "Wants to enrol" : "Free trial"}, ${l.programName ?? "no class chosen"}`}
                         ,{" "}

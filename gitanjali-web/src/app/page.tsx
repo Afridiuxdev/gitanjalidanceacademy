@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { PolicyLinks } from "@/components/shared/policy-links";
 import { AcademyLogo } from "@/components/shared/academy-logo";
-import { academy, whatsappLink } from "@/content/site";
+import { academy } from "@/content/site";
 import { getSiteData } from "@/lib/site-data";
 import { EnquiryButton } from "@/components/shared/enquiry";
 import { mediaUrl } from "@/lib/api";
-import { PhotoSlot, WhatsAppIcon } from "@/components/shared/ui";
+import { PhotoSlot } from "@/components/shared/ui";
+import { WhatsAppWidget } from "@/components/shared/whatsapp-widget";
 import { JsonLd, businessJsonLd } from "@/lib/seo";
 
 export default async function Home() {
@@ -78,16 +79,16 @@ export default async function Home() {
           <p className="mt-4 max-w-[34ch] text-lg leading-relaxed text-silk/90">
             Taught guru to student, from the first adavu to the arangetram stage.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6">
             <Link
               href="/classical"
-              className="bg-gold px-7 py-3.5 text-lg font-semibold text-maroon-deep transition-colors after:absolute after:inset-0 hover:bg-gold-soft"
+              className="whitespace-nowrap bg-gold px-5 py-3 text-base font-semibold sm:px-7 sm:py-3.5 sm:text-lg text-maroon-deep transition-colors after:absolute after:inset-0 hover:bg-gold-soft"
             >
               Explore classical
             </Link>
             <EnquiryButton
               style="classical"
-              className="relative z-10 text-lg text-gold-soft underline decoration-gold/60 underline-offset-4 hover:text-silk"
+              className="relative z-10 whitespace-nowrap text-base text-gold-soft sm:text-lg underline decoration-gold/60 underline-offset-4 hover:text-silk"
             >
               Book a free trial
             </EnquiryButton>
@@ -113,16 +114,16 @@ export default async function Home() {
           <p className="mt-4 max-w-[34ch] text-lg leading-relaxed text-chalk/85">
             Kids learn at home with Geeta, everyone else live on video call. Beginners welcome.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6">
             <Link
               href="/freestyle"
-              className="bg-magenta px-7 py-3.5 text-lg font-bold uppercase tracking-wide text-void transition-colors after:absolute after:inset-0 hover:bg-cyan"
+              className="whitespace-nowrap bg-magenta px-4 py-3 text-sm font-bold uppercase tracking-wide sm:px-7 sm:py-3.5 sm:text-lg text-void transition-colors after:absolute after:inset-0 hover:bg-cyan"
             >
               Explore freestyle
             </Link>
             <EnquiryButton
               style="freestyle"
-              className="relative z-10 text-lg font-semibold text-cyan underline decoration-cyan/50 underline-offset-4 hover:text-chalk"
+              className="relative z-10 whitespace-nowrap text-base font-semibold text-cyan sm:text-lg underline decoration-cyan/50 underline-offset-4 hover:text-chalk"
             >
               Book a free trial
             </EnquiryButton>
@@ -151,16 +152,7 @@ export default async function Home() {
       <footer className="bg-black pb-16 text-silk/80 lg:pb-0 lg:px-52">
         <PolicyLinks />
       </footer>
-      <a
-        href={whatsappLink("Hi, I'd like to know about dance classes at Gitanjali.", d.academy.whatsappNumber)}
-        target="_blank"
-        rel="noopener"
-        className="fixed bottom-5 right-5 z-30 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-semibold text-black shadow-lg transition-transform hover:scale-105"
-      >
-        <WhatsAppIcon className="size-6" />
-        <span className="hidden sm:inline">Ask on WhatsApp</span>
-        <span className="sr-only sm:hidden">Ask on WhatsApp</span>
-      </a>
+      <WhatsAppWidget number={d.academy.whatsappNumber} aboveMusic={false} />
     </main>
   );
 }

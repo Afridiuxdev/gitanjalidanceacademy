@@ -1,7 +1,7 @@
 export type LeadStatus = "NEW" | "CONTACTED" | "TRIAL_BOOKED" | "TRIAL_DONE" | "ENROLLED" | "LOST";
 export type StyleUpper = "CLASSICAL" | "FREESTYLE";
 export type ModeUpper = "HOME" | "ONLINE";
-export type LeadIntent = "TRIAL" | "ADMISSION" | "CHOREOGRAPHY";
+export type LeadIntent = "TRIAL" | "ADMISSION" | "CHOREOGRAPHY" | "WHATSAPP";
 
 export const MODE_LABEL: Record<ModeUpper, string> = { HOME: "At home", ONLINE: "Online" };
 
@@ -14,7 +14,7 @@ export type Lead = {
   programName: string | null;
   batchPref: string | null;
   intent: LeadIntent;
-  /** Null for choreography enquiries. */
+  /** General WhatsApp and choreography enquiries may have no style. */
   style: StyleUpper | null;
   mode: ModeUpper | null;
   /** Choreography only. */

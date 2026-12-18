@@ -26,6 +26,7 @@ export function StickyCta({ style, whatsapp }: { style: Style; whatsapp: string 
   const classical = style === "classical";
   return (
     <div
+      data-sticky-cta
       className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-[1fr_auto] gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden ${
         classical ? "border-t border-gold/40 bg-maroon-deep/95" : "border-t border-magenta/40 bg-void/95"
       } backdrop-blur`}

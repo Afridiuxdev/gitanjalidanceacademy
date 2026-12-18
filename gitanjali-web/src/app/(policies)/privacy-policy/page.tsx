@@ -14,6 +14,7 @@ export default async function PrivacyPolicy() {
       <h1>Privacy Policy</h1>
       <p>This policy explains how {academy.name} uses information when you enquire about a class, enrol, pay fees or request choreography.</p>
       <h2>Enquiries and class records</h2>
+      <p>When you submit the WhatsApp form, we save your name, mobile number and enquiry for follow-up before opening WhatsApp. We receive the enquiry even if you decide not to send the WhatsApp message.</p>
       <p>We use your name, phone number, age group, class preferences, preferred times and area to reply and arrange lessons. For choreography, we also use the event type, date, venue, group size and notes you share to prepare a quote and plan rehearsals.</p>
       <p>For enrolled students, records may include a date of birth, guardian details, joining date, attendance, class notes and fee history. We use these to teach and schedule classes, manage payments and answer questions about your account.</p>
       <h2>Children’s information</h2>

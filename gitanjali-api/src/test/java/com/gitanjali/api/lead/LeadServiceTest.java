@@ -88,6 +88,27 @@ class LeadServiceTest {
     }
 
     @Test
+    void whatsappMessagesStaySeparateFromAdmissionsAndCanBeRetried() {
+        Lead admission = new Lead();
+        admission.setIntent(LeadIntent.ADMISSION);
+        var request = new CreateLeadRequest("Asha", "+91 98765 43210", "Not specified", null, "What are your timings?",
+                "whatsapp", null, "whatsapp-widget", "/", null, null, null, null, null);
+        when(leads.findFirstByPhoneAndCreatedAtAfterOrderByCreatedAtDesc(eq("9876543210"), any()))
+                .thenReturn(Optional.of(admission));
+        var result = service.submit(request);
+        assertThat(result.created()).isTrue();
+        assertThat(result.lead().getIntent()).isEqualTo(LeadIntent.WHATSAPP);
+        assertThat(result.lead().getBatchPref()).isEqualTo("What are your timings?");
+        assertThat(result.lead().getMode()).isNull();
+        assertThat(result.lead().getStyle()).isNull();
+        assertThat(admission.getIntent()).isEqualTo(LeadIntent.ADMISSION);
+        when(leads.findFirstByPhoneAndCreatedAtAfterOrderByCreatedAtDesc(eq("9876543210"), any()))
+                .thenReturn(Optional.of(result.lead()));
+        assertThat(service.submit(request).created()).isFalse();
+        assertThat(service.submit(req("9876543210", "trial")).created()).isTrue();
+    }
+
+    @Test
     void rejectsUnknownProgram() {
         var bad = new CreateLeadRequest("Asha", "9876543210", "Adult (18+)", "salsa", null, "trial",
                 "freestyle", null, null, null, null, null, null, "online");

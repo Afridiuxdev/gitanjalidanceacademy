@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WhatsAppWidget } from "@/components/shared/whatsapp-widget";
 import Link from "next/link";
 import { PolicyLinks } from "@/components/shared/policy-links";
 import { Testimonials } from "@/components/shared/testimonials";
@@ -57,6 +58,7 @@ export default async function ClassicalPage() {
       </main>
       <Footer d={d} />
       <StickyCta style="classical" whatsapp={d.academy.whatsappNumber} />
+      <WhatsAppWidget number={d.academy.whatsappNumber} desktopOnly />
     </div>
   );
 }
