@@ -1,0 +1,60 @@
+# Preview of the public website on GitHub Pages, for review before the real server is set up.
+# Built from the built-in content in gitanjali-web/src/content/site.ts: there is no API, so enquiry
+# forms open WhatsApp instead of saving a lead, and the admin is not included. Search engines are told
+# not to index it.
+name: Website preview (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ["gitanjali-web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gitanjali-web
+    env:
+      PAGES_PREVIEW: "1"
+      NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: gitanjali-web/package-lock.json
+      - run: npm ci
+      - run: npx next build
+      - name: Save the pages as a static site
+        run: |
+          npx next start -p 3200 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null "http://localhost:3200$NEXT_PUBLIC_BASE_PATH/" && break; sleep 1; done
+          node scripts/pages-snapshot.mjs "http://localhost:3200$NEXT_PUBLIC_BASE_PATH" pages-out
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: gitanjali-web/pages-out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

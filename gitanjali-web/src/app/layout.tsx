@@ -18,6 +18,8 @@ const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo-sans", d
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  // The GitHub Pages preview is for review only: keep it out of search results.
+  ...(process.env.PAGES_PREVIEW === "1" ? { robots: { index: false, follow: false } } : {}),
   title: {
     default: "Gitanjali Dance Academy | Classical and freestyle dance classes",
     template: "%s | Gitanjali Dance Academy",

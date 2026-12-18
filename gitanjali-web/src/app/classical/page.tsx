@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PolicyLinks } from "@/components/shared/policy-links";
 import { Testimonials } from "@/components/shared/testimonials";
 import { AcademyLogo } from "@/components/shared/academy-logo";
+import { StyleSwitch } from "@/components/shared/style-switch";
 import { GeetaProfile } from "@/components/shared/geeta-profile";
 import { ClassModes } from "@/components/shared/class-modes";
 import { classicalPath, rupees, serviceArea } from "@/content/site";
@@ -63,8 +64,8 @@ export default async function ClassicalPage() {
 function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-gold/30 bg-maroon-deep text-silk">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
-        <Link href="/">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6">
+        <Link href="/" className="shrink-0">
           <AcademyLogo />
         </Link>
         <nav aria-label="Classical" className="hidden items-center gap-7 lg:flex">
@@ -76,11 +77,9 @@ function Header() {
           <Link href="/choreography" className="text-silk/85 hover:text-gold">
             Choreography
           </Link>
-          <Link href="/freestyle" className="text-silk/85 hover:text-gold">
-            Freestyle
-          </Link>
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <StyleSwitch current="classical" />
           <EnquiryButton
             style="classical"
             className="hidden bg-gold px-5 py-2.5 font-semibold text-maroon-deep hover:bg-gold-soft md:block"
@@ -104,9 +103,6 @@ function Header() {
               ))}
               <Link href="/choreography" className="px-5 py-3 text-lg hover:bg-maroon">
                 Wedding and event choreography
-              </Link>
-              <Link href="/freestyle" className="px-5 py-3 text-lg hover:bg-maroon">
-                Freestyle classes
               </Link>
             </nav>
           </details>

@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 // Photos uploaded in the admin are served by the API under /uploads/. Let next/image resize them.
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL) : null;
 
+/**
+ * PAGES_PREVIEW=1 builds the public pages for the GitHub Pages preview (see .github/workflows/pages.yml):
+ * served under /<repo> with no API and no image optimizer, and kept out of search engines.
+ */
+const preview = process.env.PAGES_PREVIEW === "1";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -14,11 +21,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   // Self-contained server in .next/standalone, used by the Docker image (deploy/).
-  output: "standalone",
+  output: preview ? undefined : "standalone",
+  basePath,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
+    ...(preview ? { loader: "custom" as const, loaderFile: "./src/lib/pages-image-loader.ts" } : {}),
     formats: ["image/avif", "image/webp"],
     remotePatterns: apiUrl
       ? [{ protocol: apiUrl.protocol.replace(":", "") as "http" | "https", hostname: apiUrl.hostname, port: apiUrl.port, pathname: "/uploads/**" }]
