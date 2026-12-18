@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { PolicyLinks } from "@/components/shared/policy-links";
 import { AcademyLogo } from "@/components/shared/academy-logo";
 import { ChoreographyForm } from "@/components/shared/choreography-form";
-import { PhotoSlot, WhatsAppIcon } from "@/components/shared/ui";
+import { WhatsAppIcon } from "@/components/shared/ui";
 import { choreography, whatsappLink } from "@/content/site";
 import { getSiteData, type SiteData } from "@/lib/site-data";
-import { mediaUrl } from "@/lib/api";
 import { JsonLd, businessJsonLd, faqJsonLd, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -60,7 +61,15 @@ export default async function ChoreographyPage() {
           </h2>
           <div className="mt-12 grid gap-x-14 gap-y-12 md:grid-cols-2">
             {choreography.map((c) => (
-              <article key={c.id} className="border-t-2 border-gold pt-6">
+              <article key={c.id} id={c.id} className="scroll-mt-24">
+                <Image
+                  src={`/choreography/${c.id}.webp`}
+                  alt=""
+                  width={1280}
+                  height={720}
+                  sizes="(min-width: 1280px) 588px, (min-width: 768px) calc(50vw - 52px), calc(100vw - 48px)"
+                  className="mb-6 h-auto w-full border-b-2 border-gold"
+                />
                 <h3 className="font-rozha text-3xl text-maroon">{c.title}</h3>
                 <p className="mt-3 max-w-[50ch] text-lg leading-relaxed">{c.detail}</p>
               </article>
@@ -152,7 +161,7 @@ function Hero({ d }: { d: SiteData }) {
         <div>
           <p className="text-lg italic text-gold-soft">Choreography by Geeta, {d.academy.city}</p>
           <h1 className="mt-4 font-rozha text-[clamp(2.75rem,6.2vw,5.25rem)] leading-[1.02] text-gold">
-            Your sangeet, set to your songs and taught to every cousin.
+            Choreography for your group, set to your songs.
           </h1>
           <p className="mt-6 max-w-[46ch] text-xl leading-relaxed text-silk/90">
             Weddings, family and corporate events, school annual days and college fests. Geeta plans the routine, teaches it
@@ -166,12 +175,14 @@ function Hero({ d }: { d: SiteData }) {
           </a>
         </div>
         <div className="mx-auto w-full max-w-md p-3">
-          <PhotoSlot
-            style="classical"
-            priority
-            src={mediaUrl(d.heroImages.classical)}
-            alt="Geeta dancing"
-            className="arch arch-frame aspect-[3/4] w-full"
+          <Image
+            preload
+            src="/choreography/ensemble.webp"
+            alt="Three dancers performing a synchronized routine under golden stage lights"
+            width={960}
+            height={1280}
+            sizes="(min-width: 1024px) 424px, (min-width: 768px) 42vw, (min-width: 496px) 424px, calc(100vw - 72px)"
+            className="arch arch-frame h-auto w-full"
           />
         </div>
       </div>
@@ -197,6 +208,7 @@ function Footer({ d }: { d: SiteData }) {
           </a>
         </p>
       </div>
+      <PolicyLinks />
     </footer>
   );
 }

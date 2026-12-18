@@ -14,10 +14,9 @@ export const academy = {
   name: "Gitanjali Dance Academy",
   shortName: "Gitanjali",
   teacher: "Geeta",
-  // TODO(real data): replace with the real phone and WhatsApp number
-  phoneDisplay: "+91 90000 00000",
-  phoneHref: "tel:+919000000000",
-  whatsappNumber: "919000000000", // digits only, with country code
+  phoneDisplay: "+91 98405 44383",
+  phoneHref: "tel:+919840544383",
+  whatsappNumber: "919840544383", // digits only, with country code
   email: "hello@gitanjalidance.example",
   city: "Chennai",
   /** Neighbourhoods Geeta visits for home classes. Empty: "across Chennai". */
@@ -163,6 +162,10 @@ export const choreography = [
 
 export type Testimonial = { quote: string; name: string; detail: string; style: Style };
 
+function samples(style: Style, entries: [string, string][]): Testimonial[] {
+  return entries.map(([detail, quote]) => ({ style, name: "Sample review", detail, quote }));
+}
+
 export const testimonials: Testimonial[] = [
   {
     quote:
@@ -190,7 +193,39 @@ export const testimonials: Testimonial[] = [
     detail: "Zumba member",
     style: "freestyle",
   },
+  ...samples("classical", [
+    ["Bharatanatyam beginner", "I used to watch my feet through every adavu. Geeta taught me to count the beats aloud, and now I can look up."],
+    ["Parent of a Kathak student", "After class my daughter pulls a chair up for me and teaches me the rhythm she just learned."],
+    ["Returning student", "I came back to dance after ten years. We started slowly, and I was surprised by how much I remembered."],
+    ["Online Kathak student", "Geeta helped me find a spot to focus on during turns. I can finish a chakkar facing the right way now."],
+    ["Parent of a young dancer", "My son’s favourite part is telling a story with his hands. He makes us guess the animals at dinner."],
+    ["Bharatanatyam student", "We spent a whole lesson on one expression. I finally understood how a glance could change the meaning of a line."],
+  ]),
+  ...samples("freestyle", [
+    ["Hip-hop beginner", "Geeta slowed the track down so I could catch the footwork. By the end of class I could dance the chorus at full speed."],
+    ["Wedding choreography", "Our cousins rehearsed from three different cities. When we met for the sangeet, everyone knew where to stand and when to turn."],
+    ["Contemporary student", "I was nervous about floor work. We practised getting down and back up until it felt like one movement."],
+    ["Parent of a young dancer", "My daughter picked her favourite song and got to make up the last eight counts herself."],
+    ["Bollywood student", "I joined to learn one song for a family party. Now my sister and I practise together every Sunday."],
+    ["Online dance student", "I only have a small space beside my desk. Geeta showed me how to change the travelling steps so I could still do the whole routine."],
+  ]),
 ];
+
+export function reviewCards(reviews: Testimonial[], style: Style) {
+  const cards = reviews.filter((review) => review.style === style);
+  // Fill spare slots with examples, keeping the original two seed quotes last
+  // because the CMS may have slightly different versions of them.
+  const examples = testimonials.filter((review) => review.style === style);
+  for (const example of [...examples.slice(2), ...examples.slice(0, 2)]) {
+    if (cards.length >= 8) break;
+    if (!cards.some((card) => card.quote === example.quote || card.detail === example.detail)) {
+      cards.push(example);
+    }
+  }
+  return cards.slice(0, 8).map((card) =>
+    /^(Parent|Student|Member) name$/.test(card.name) ? { ...card, name: "Sample review" } : card
+  );
+}
 
 export type Faq = { q: string; a: string; style: Style | "both" };
 

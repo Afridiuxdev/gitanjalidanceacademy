@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { classModes, serviceArea, type ClassMode, type Style } from "@/content/site";
 import type { SiteData } from "@/lib/site-data";
 import { EnquiryButton } from "./enquiry";
@@ -23,10 +24,20 @@ export function ClassModes({ d, style }: { d: SiteData; style: Style }) {
           {modes.map((m) => {
             const c = classModes[m];
             return (
-              <article key={m} className="border-t-2 border-gold pt-6">
-                <h3 className="font-rozha text-3xl text-maroon">{c.title}</h3>
+              <article key={m} className="flex flex-col">
+                <Image
+                  src={`/dance/class-${m}.webp`}
+                  alt={m === "home"
+                    ? "A child follows her teacher’s Bharatanatyam steps at home"
+                    : "A dancer practises a hand gesture with her teacher on a laptop"}
+                  width={1200}
+                  height={675}
+                  sizes="(min-width: 1280px) 588px, (min-width: 768px) calc(50vw - 52px), calc(100vw - 48px)"
+                  className="aspect-video w-full object-cover"
+                />
+                <h3 className="border-t-2 border-gold pt-6 font-rozha text-3xl text-maroon">{c.title}</h3>
                 <p className="mt-1 italic text-ink/70">{m === "home" ? `${c.who}, ${area}` : c.who}</p>
-                <ul className="mt-5 space-y-2.5">
+                <ul className="mt-5 flex-1 space-y-2.5">
                   {c.points.map((p) => (
                     <li key={p} className="flex gap-3 leading-relaxed">
                       <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rotate-45 bg-gold" />
@@ -37,7 +48,7 @@ export function ClassModes({ d, style }: { d: SiteData; style: Style }) {
                 <EnquiryButton
                   style="classical"
                   mode={m}
-                  className="mt-6 border-b-2 border-maroon pb-0.5 font-semibold text-maroon hover:border-gold"
+                  className="mt-6 self-start bg-maroon px-6 py-3 font-semibold text-silk hover:bg-maroon-deep"
                 >
                   {m === "home" ? "Book a home trial for your child" : "Book an online trial"}
                 </EnquiryButton>
@@ -64,24 +75,36 @@ export function ClassModes({ d, style }: { d: SiteData; style: Style }) {
             const c = classModes[m];
             const accent = m === "home" ? "border-magenta" : "border-cyan";
             return (
-              <article key={m} className={`border-2 ${accent} bg-void p-6 sm:p-8`}>
-                <p className={`font-semibold ${m === "home" ? "text-magenta" : "text-cyan"}`}>{c.who}</p>
-                <h3 className="mt-1 font-shoulders text-4xl font-black uppercase">{c.title}</h3>
-                <ul className="mt-5 space-y-2.5 text-chalk/85">
-                  {c.points.map((p) => (
-                    <li key={p} className="flex gap-3">
-                      <span aria-hidden="true" className={`mt-2.5 h-0.5 w-3 shrink-0 ${m === "home" ? "bg-magenta" : "bg-cyan"}`} />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <EnquiryButton
-                  style="freestyle"
-                  mode={m}
-                  className={`mt-7 px-5 py-3 font-bold uppercase tracking-wide text-void ${m === "home" ? "bg-magenta hover:bg-cyan" : "bg-cyan hover:bg-magenta"}`}
-                >
-                  {m === "home" ? "Home trial for my kid" : "Online trial"}
-                </EnquiryButton>
+              <article key={m} className={`flex flex-col border-2 ${accent} bg-void`}>
+                <Image
+                  src={`/dance/freestyle-${m}.webp`}
+                  alt={m === "home"
+                    ? "A child practising a hip-hop step with her instructor at home"
+                    : "A dancer following her instructor on a live video call"}
+                  width={1200}
+                  height={675}
+                  sizes="(min-width: 1280px) 604px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 52px)"
+                  className="aspect-video w-full object-cover"
+                />
+                <div className="flex flex-1 flex-col p-6 sm:p-8">
+                  <p className={`font-semibold ${m === "home" ? "text-magenta" : "text-cyan"}`}>{c.who}</p>
+                  <h3 className="mt-1 font-shoulders text-4xl font-black uppercase">{c.title}</h3>
+                  <ul className="mt-5 flex-1 space-y-2.5 text-chalk/85">
+                    {c.points.map((p) => (
+                      <li key={p} className="flex gap-3">
+                        <span aria-hidden="true" className={`mt-2.5 h-0.5 w-3 shrink-0 ${m === "home" ? "bg-magenta" : "bg-cyan"}`} />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                  <EnquiryButton
+                    style="freestyle"
+                    mode={m}
+                    className={`mt-7 self-start px-5 py-3 font-bold uppercase tracking-wide text-void ${m === "home" ? "bg-magenta hover:bg-cyan" : "bg-cyan hover:bg-magenta"}`}
+                  >
+                    {m === "home" ? "Home trial for my kid" : "Online trial"}
+                  </EnquiryButton>
+                </div>
               </article>
             );
           })}

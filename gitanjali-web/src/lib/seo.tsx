@@ -25,7 +25,7 @@ export function businessJsonLd(d: SiteData, style?: Style) {
     name: d.academy.name,
     url: siteUrl,
     telephone: d.academy.phoneDisplay.replace(/\s/g, ""),
-    email: d.academy.email,
+    email: d.academy.email.endsWith(".example") ? undefined : d.academy.email,
     // No studio: a service-area business. Children are taught at home in the city, everyone else online.
     address: { "@type": "PostalAddress", addressLocality: d.academy.city, addressRegion: "Tamil Nadu", addressCountry: "IN" },
     areaServed: d.academy.homeAreas.length

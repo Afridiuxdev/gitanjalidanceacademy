@@ -1,5 +1,7 @@
 "use client";
 
+import { ChoiceField } from "./form-fields";
+import { PolicyLinks } from "./policy-links";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { preferredTimes, rupees, whatsappLink, type ClassMode, type Program, type Style } from "@/content/site";
 
@@ -150,6 +152,7 @@ export function EnquiryProvider({
   const [opts, setOpts] = useState<OpenOptions>({ style: "classical" });
   const [programId, setProgramId] = useState<string>("");
   const [ageGroup, setAgeGroup] = useState<string>("");
+  const [showErrors, setShowErrors] = useState(false);
   const [modeChoice, setModeChoice] = useState<ClassMode>("online");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [formKey, setFormKey] = useState(0);
@@ -165,6 +168,7 @@ export function EnquiryProvider({
     setOpts(o);
     setProgramId(o.programId ?? "");
     setAgeGroup("");
+    setShowErrors(false);
     setModeChoice(o.mode ?? "online");
     setStatus({ kind: "idle" });
     setFormKey((k) => k + 1);
@@ -242,6 +246,11 @@ export function EnquiryProvider({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!programId || !ageGroup) {
+      setShowErrors(true);
+      e.currentTarget.querySelector<HTMLElement>('[role="combobox"][aria-required="true"][data-placeholder]')?.focus();
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     const lead = {
       name: String(fd.get("name") ?? "").trim(),
@@ -448,42 +457,13 @@ export function EnquiryProvider({
               </label>
 
               <div className="grid gap-5 sm:grid-cols-2">
-                <label className="block">
-                  <span className={t.label}>Class</span>
-                  <select
-                    name="programId"
-                    required
-                    value={programId}
-                    onChange={(e) => setProgramId(e.target.value)}
-                    className={t.field}
-                  >
-                    <option value="" disabled>
-                      Choose a style
-                    </option>
-                    {programOptions.map((p) => (
-                      <option key={p.id} value={p.id} className="text-black">
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block">
-                  <span className={t.label}>Who is it for</span>
-                  <select
-                    name="ageGroup"
-                    required
-                    value={ageGroup}
-                    onChange={(e) => setAgeGroup(e.target.value)}
-                    className={t.field}
-                  >
-                    <option value="" disabled>
-                      Choose one
-                    </option>
-                    <option className="text-black">{CHILD}</option>
-                    <option className="text-black">Teen (13 to 17)</option>
-                    <option className="text-black">Adult (18+)</option>
-                  </select>
-                </label>
+                <ChoiceField name="programId" label="Class" theme={t} style={opts.style}
+                  error={showErrors && !programId ? "Choose a class." : undefined}
+                  placeholder="Choose a style" options={programOptions} value={programId} onChange={setProgramId} />
+                <ChoiceField name="ageGroup" label="Who is it for" theme={t} style={opts.style}
+                  error={showErrors && !ageGroup ? "Choose who the class is for." : undefined}
+                  placeholder="Choose one" options={[CHILD, "Teen (13 to 17)", "Adult (18+)"]}
+                  value={ageGroup} onChange={setAgeGroup} />
               </div>
 
               <fieldset>
@@ -495,7 +475,7 @@ export function EnquiryProvider({
                       ["online", "Video call", "Any age, anywhere"],
                     ] as const
                   ).map(([value, label, hint]) => (
-                    <label key={value} className={`cursor-pointer px-3 py-2 text-center ${t.choice}`}>
+                    <label key={value} className={`cursor-pointer px-2 py-3 text-center has-disabled:cursor-not-allowed has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${t.choice}`}>
                       <input
                         type="radio"
                         name="mode"
@@ -505,7 +485,17 @@ export function EnquiryProvider({
                         onChange={() => setModeChoice(value)}
                         className="sr-only"
                       />
-                      <span className="block font-medium">{label}</span>
+                      <span className="flex items-center justify-center gap-2 font-medium">
+                        <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          {value === "home" ? <path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9" /> : (
+                            <>
+                              <rect x="2" y="6" width="14" height="12" rx="2" />
+                              <path d="m16 10 6-3v10l-6-3" />
+                            </>
+                          )}
+                        </svg>
+                        {label}
+                      </span>
                       <span className="block text-sm opacity-80">{hint}</span>
                     </label>
                   ))}
@@ -520,19 +510,10 @@ export function EnquiryProvider({
                     <input name="area" required maxLength={60} placeholder="Velachery" className={t.field} />
                   </label>
                 )}
-                <label className={mode === "home" ? "block" : "block sm:col-span-2"}>
-                  <span className={t.label}>Best time for classes</span>
-                  <select name="batch" defaultValue="" className={t.field}>
-                    <option value="" className="text-black">
-                      Flexible
-                    </option>
-                    {preferredTimes.map((v) => (
-                      <option key={v} value={v} className="text-black">
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <div className={mode === "home" ? "" : "sm:col-span-2"}>
+                  <ChoiceField name="batch" label="Best time for classes" theme={t} style={opts.style}
+                    placeholder="Flexible" options={preferredTimes} />
+                </div>
               </div>
 
               {payOnline && firstMonth > 0 && (
@@ -576,6 +557,12 @@ export function EnquiryProvider({
                 </p>
               )}
 
+              {opts.intent === "admission" && (
+                <p className={`text-sm ${t.note}`}>
+                  Admission and class fees are non-refundable if you change your mind after payment.
+                </p>
+              )}
+              <PolicyLinks inForm />
               <button
                 type="submit"
                 disabled={status.kind === "sending" || status.kind === "paying"}

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PolicyLinks } from "@/components/shared/policy-links";
+import { Testimonials } from "@/components/shared/testimonials";
 import { AcademyLogo } from "@/components/shared/academy-logo";
 import { GeetaProfile } from "@/components/shared/geeta-profile";
 import { ClassModes } from "@/components/shared/class-modes";
-import { classicalPath, fees, rupees, serviceArea } from "@/content/site";
+import { classicalPath, rupees, serviceArea } from "@/content/site";
 import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
 import { getSiteData, type SiteData } from "@/lib/site-data";
@@ -21,7 +23,6 @@ export const metadata: Metadata = {
 const nav = [
   ["#classes", "Classes"],
   ["#how", "Home or online"],
-  ["#geeta", "Geeta"],
   ["#fees", "Fees"],
   ["#faq", "FAQ"],
 ] as const;
@@ -42,10 +43,10 @@ export default async function ClassicalPage() {
         <ClassModes d={d} style="classical" />
         <Path />
         <GeetaProfile style="classical" />
-        <Voices d={d} />
+        <Testimonials style="classical" reviews={d.testimonials} />
         <Fees d={d} />
         <Gallery style="classical" items={d.gallery} />
-        <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-6 py-20 md:py-28">
+        <section id="faq" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:py-28">
           <h2 className="font-rozha text-4xl text-maroon md:text-5xl">Questions parents ask</h2>
           <div className="mt-10">
             <FaqList style="classical" faqs={d.faqs} />
@@ -166,8 +167,8 @@ function Hero({ d }: { d: SiteData }) {
           <PhotoSlot
             style="classical"
             priority
-            src={mediaUrl(d.heroImages.classical)}
-            alt="A student in aramandi, mid-performance"
+            src={mediaUrl(d.heroImages.classical) ?? "/dance/geeta-classical.webp"}
+            alt={d.heroImages.classical ? "Classical dance performance" : "AI portrait of Geeta in a red and gold Bharatanatyam costume"}
             className="arch arch-frame aspect-[3/4] w-full"
           />
         </div>
@@ -180,41 +181,51 @@ function Hero({ d }: { d: SiteData }) {
 function Programs({ d }: { d: SiteData }) {
   return (
     <section id="classes" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:py-28">
-      <h2 className="max-w-[20ch] font-rozha text-4xl leading-tight text-maroon md:text-5xl">
-        Two classical forms. One discipline.
+      <h2 className="text-center font-rozha text-4xl leading-tight text-maroon md:text-5xl">
+        Choose your classical dance class
       </h2>
-      <div className="mt-14 grid gap-16 md:grid-cols-2 md:gap-12 lg:gap-20">
+      <div className="mt-10 grid gap-8 md:grid-cols-2">
         {progs(d).map((p) => (
-          <article key={p.id} className="grid grid-cols-[110px_1fr] gap-6 sm:grid-cols-[150px_1fr]">
+          <article key={p.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-gold/60 bg-[#fffbf6] shadow-sm">
             <PhotoSlot
               style="classical"
               src={mediaUrl(p.imageUrl)}
-              alt={`${p.name} class in progress`}
+              alt={`${p.name} dancer`}
               programId={p.id}
-              className="arch aspect-[3/4] w-full"
+              className="aspect-video w-full border-b-2 border-gold"
             />
-            <div>
-              <h3 className="font-rozha text-3xl text-maroon">{p.name}</h3>
-              <p className="mt-1 italic text-ink/70">{p.ages}</p>
-              <p className="mt-4 leading-relaxed">{p.summary}</p>
-              <ul className="mt-5 space-y-1.5">
+            <div className="flex flex-1 flex-col p-5 sm:p-6 lg:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <h3 className="font-rozha text-3xl text-maroon lg:text-4xl">{p.name}</h3>
+                <span className="rounded-full bg-silk px-3 py-1 text-sm font-semibold text-maroon">{p.ages}</span>
+              </div>
+              <p className="mt-4 flex-1 leading-relaxed text-ink/85 lg:text-lg">{p.summary}</p>
+              <ul aria-label="Class levels" className="my-6 grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 {p.levels.map((l) => (
-                  <li key={l} className="flex items-center gap-3">
-                    <span aria-hidden="true" className="size-1.5 rotate-45 bg-gold" />
+                  <li key={l} className="flex items-center gap-3 font-medium">
+                    <span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-gold" />
                     {l}
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 text-ink/80">
-                {rupees(p.monthlyFee)} a month online
-                {p.homeFee != null && <>, {rupees(p.homeFee)} at home</>}
-              </p>
+              <dl className="flex divide-x divide-gold/50 border-t border-gold/50 pt-5">
+                <div className="flex-1">
+                  <dt className="text-sm text-ink/75">Live online</dt>
+                  <dd><strong className="text-xl text-maroon">{rupees(p.monthlyFee)}</strong> / month</dd>
+                </div>
+                {p.homeFee != null && (
+                  <div className="flex-1 pl-4 sm:pl-6">
+                    <dt className="text-sm text-ink/75">At home</dt>
+                    <dd><strong className="text-xl text-maroon">{rupees(p.homeFee)}</strong> / month</dd>
+                  </div>
+                )}
+              </dl>
               <EnquiryButton
                 style="classical"
                 programId={p.id}
-                className="mt-5 border-b-2 border-maroon pb-0.5 font-semibold text-maroon hover:border-gold"
+                className="mt-5 rounded-lg bg-maroon px-3 py-3.5 text-lg font-semibold text-silk transition-colors hover:bg-maroon-deep"
               >
-                Book a {p.name} trial
+                Book a free {p.name} trial <span aria-hidden="true">&rarr;</span>
               </EnquiryButton>
             </div>
           </article>
@@ -229,7 +240,7 @@ function Path() {
     <section className="bg-maroon-deep text-silk">
       <div className="temple-band temple-band--down" aria-hidden="true" />
       <div className="mx-auto max-w-7xl px-6 py-20 md:py-24">
-        <h2 className="font-rozha text-4xl text-gold md:text-5xl">Your path at Gitanjali</h2>
+        <h2 className="font-rozha text-4xl text-gold md:text-5xl">Your path at GDA</h2>
         <p className="mt-4 max-w-[55ch] text-lg text-silk/80">
           Every student follows the same graded syllabus, so you always know what comes next and how far you have come.
         </p>
@@ -253,88 +264,77 @@ function Path() {
   );
 }
 
-function Voices({ d }: { d: SiteData }) {
-  const list = d.testimonials.filter((t) => t.style === "classical");
-  return (
-    <section className="bg-maroon text-silk">
-      <div className="mx-auto grid max-w-7xl gap-14 px-6 py-20 md:grid-cols-2 md:py-24">
-        {list.map((t) => (
-          <figure key={t.quote}>
-            <span aria-hidden="true" className="font-rozha text-7xl leading-none text-gold">
-              “
-            </span>
-            <blockquote className="-mt-4 text-2xl italic leading-relaxed">{t.quote}</blockquote>
-            <figcaption className="mt-5 text-gold-soft">
-              {t.name}, <span className="text-silk/70">{t.detail}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Fees({ d }: { d: SiteData }) {
+  const programs = progs(d);
+  const plans = (["online", "home"] as const).map((mode) => {
+    const rates = programs.flatMap((program) => {
+      const fee = mode === "home" ? program.homeFee : program.monthlyFee;
+      return fee == null ? [] : [{ ...program, fee }];
+    });
+    return { mode, rates };
+  }).filter(({ rates }) => rates.length);
+
+  if (!plans.length) return null;
+
   return (
-    <section id="fees" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:py-28">
-      <div className="grid gap-12 md:grid-cols-[1fr_1.1fr] md:items-start">
-        <div>
-          <h2 className="font-rozha text-4xl text-maroon md:text-5xl">Fees</h2>
-          <p className="mt-5 max-w-[42ch] text-lg leading-relaxed">{fees.trialNote}</p>
-          <p className="mt-3 max-w-[42ch] text-ink/75">
-            Home classes cost more because Geeta travels to you. Sibling discounts are available, just ask. Pay monthly by
-            UPI, card or netbanking.
+    <section id="fees" aria-labelledby="fees-heading" className="scroll-mt-24 px-6 py-16 md:py-24">
+      <div className="mx-auto max-w-5xl">
+        <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-maroon">Class fees</p>
+          <h2 id="fees-heading" className="mt-3 font-rozha text-4xl text-maroon md:text-6xl">Your first class is free</h2>
+          <p className="mt-3 text-lg text-ink/80">
+            Pay only if you join. The one-time admission fee is {rupees(d.academy.admissionFee)}.
           </p>
         </div>
-        <div className="border-2 border-gold bg-white/70 p-6 sm:p-8">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">Monthly fees, online and at home</caption>
-            <thead>
-              <tr className="border-b border-ink/15 text-sm text-ink/70">
-                <th scope="col" className="pb-3 font-medium">
-                  <span className="sr-only">Class</span>
-                </th>
-                <th scope="col" className="pb-3 text-right font-medium">Online</th>
-                <th scope="col" className="pb-3 text-right font-medium">At home</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink/15">
-              {progs(d).map((p) => (
-                <tr key={p.id}>
-                  <th scope="row" className="py-4 font-rozha text-2xl font-normal text-maroon">
-                    {p.name}
-                  </th>
-                  <td className="py-4 text-right text-lg">{rupees(p.monthlyFee)}</td>
-                  <td className="py-4 text-right text-lg">{p.homeFee != null ? rupees(p.homeFee) : "Online only"}</td>
-                </tr>
-              ))}
-              <tr>
-                <th scope="row" className="py-4 text-lg font-normal">
-                  Admission, one time
-                </th>
-                <td colSpan={2} className="py-4 text-right text-lg">
-                  {rupees(d.academy.admissionFee)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="mt-1 text-sm text-ink/60">Fees are per month.</p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <EnquiryButton
-              style="classical"
-              intent="admission"
-              className="flex-1 bg-maroon px-6 py-3.5 text-lg font-semibold text-silk hover:bg-maroon-deep"
-            >
-              Enrol now
-            </EnquiryButton>
-            <EnquiryButton
-              style="classical"
-              className="flex-1 border-2 border-maroon px-6 py-3.5 text-lg font-semibold text-maroon hover:bg-maroon/5"
-            >
-              Try a free class first
-            </EnquiryButton>
-          </div>
+        <div className={plans.length === 1 ? "mx-auto mt-10 max-w-lg" : "mt-10 grid gap-6 md:grid-cols-2"}>
+          {plans.map(({ mode, rates }) => {
+            const home = mode === "home";
+            const sameFee = rates.every((rate) => rate.fee === rates[0].fee);
+            const programId = rates.length === 1 ? rates[0].id : undefined;
+            return (
+              <article key={mode} className="flex flex-col rounded-2xl border border-gold/60 bg-[#fffbf6] p-6 shadow-sm sm:p-8">
+                <div className="flex items-start justify-between gap-3 border-b border-gold/40 pb-5">
+                  <div>
+                    <h3 className="font-rozha text-3xl text-maroon">{home ? "At home" : "Live online"}</h3>
+                    <p className="mt-1 text-ink/75">{home ? `For children ${serviceArea(d.academy)}` : "For all ages, anywhere"}</p>
+                  </div>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+                    strokeLinecap="round" strokeLinejoin="round" className="size-12 shrink-0 rounded-full bg-silk p-3 text-maroon">
+                    {home ? <path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9" /> : (
+                      <>
+                        <rect x="2" y="6" width="14" height="12" rx="2" />
+                        <path d="m16 10 6-3v10l-6-3" />
+                      </>
+                    )}
+                  </svg>
+                </div>
+                <div className="flex-1 space-y-3 py-6">
+                  {(sameFee ? rates.slice(0, 1) : rates).map((rate) => (
+                    <div key={rate.id}>
+                      <p className="flex flex-wrap items-baseline gap-x-2">
+                        <strong className="text-4xl font-semibold tracking-tight text-maroon">{rupees(rate.fee)}</strong>
+                        <span className="text-ink/70">per month</span>
+                      </p>
+                      <p className="mt-1 text-lg">{sameFee ? rates.map((p) => p.name).join(" or ") : rate.name}</p>
+                    </div>
+                  ))}
+                  <p className="text-ink/75">{home ? "Geeta visits your home at a fixed time each week." : "Join Geeta live on Google Meet or WhatsApp video."}</p>
+                </div>
+                <EnquiryButton style="classical" mode={mode} programId={programId}
+                  className="rounded-lg bg-maroon px-4 py-3.5 text-lg font-semibold text-silk transition-colors hover:bg-maroon-deep">
+                  {home ? "Book a free home trial" : "Book a free online trial"} <span aria-hidden="true">&rarr;</span>
+                </EnquiryButton>
+                <EnquiryButton style="classical" mode={mode} programId={programId} intent="admission"
+                  className="mt-2 self-center px-4 py-2 font-semibold text-maroon underline decoration-gold underline-offset-4 hover:decoration-maroon">
+                  Enrol now
+                </EnquiryButton>
+              </article>
+            );
+          })}
         </div>
+        <p className="mt-6 text-center text-ink/75">
+          Sibling discounts are available on request. Pay monthly by UPI, card or netbanking.
+        </p>
       </div>
     </section>
   );
@@ -406,6 +406,7 @@ function Footer({ d }: { d: SiteData }) {
           </a>
         </p>
       </div>
+      <PolicyLinks />
     </footer>
   );
 }

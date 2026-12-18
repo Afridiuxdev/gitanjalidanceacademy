@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { PolicyLinks } from "@/components/shared/policy-links";
+import { Testimonials } from "@/components/shared/testimonials";
 import { AcademyLogo } from "@/components/shared/academy-logo";
 import { GeetaProfile } from "@/components/shared/geeta-profile";
 import { ClassModes } from "@/components/shared/class-modes";
-import { choreography, fees, rupees, serviceArea } from "@/content/site";
+import { choreography, rupees, serviceArea } from "@/content/site";
 import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
 import { forStyle, getSiteData, type SiteData } from "@/lib/site-data";
@@ -21,7 +24,6 @@ export const metadata: Metadata = {
 const nav = [
   ["#styles", "Styles"],
   ["#how", "Home or online"],
-  ["#geeta", "Geeta"],
   ["#prices", "Prices"],
   ["#faq", "FAQ"],
 ] as const;
@@ -44,10 +46,10 @@ export default async function FreestylePage() {
         <ClassModes d={d} style="freestyle" />
         <GeetaProfile style="freestyle" />
         <Choreography d={d} />
-        <Reviews d={d} />
+        <Testimonials style="freestyle" reviews={d.testimonials} />
         <Prices d={d} />
         <Gallery style="freestyle" items={d.gallery} />
-        <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-6 py-20 md:py-28">
+        <section id="faq" className="mx-auto max-w-7xl scroll-mt-20 px-6 py-20 md:py-28">
           <h2 className="font-shoulders text-5xl font-black uppercase md:text-7xl">Before you come</h2>
           <div className="mt-10">
             <FaqList style="freestyle" faqs={d.faqs} />
@@ -66,7 +68,7 @@ function Header() {
     <header className="sticky top-0 z-30 border-b border-chalk/10 bg-void/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
         <Link href="/">
-          <AcademyLogo />
+          <AcademyLogo freestyle />
         </Link>
         <nav aria-label="Freestyle" className="hidden items-center gap-7 font-semibold lg:flex">
           {nav.map(([href, label]) => (
@@ -118,73 +120,57 @@ function Header() {
 }
 
 function Hero({ d }: { d: SiteData }) {
+  const upload = mediaUrl(d.heroImages.freestyle);
   return (
-    <section className="relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="outline-type pointer-events-none absolute -left-6 top-4 select-none whitespace-nowrap font-shoulders text-[clamp(9rem,28vw,26rem)] font-black uppercase leading-[0.78] opacity-[0.12]"
-      >
-        Move
-        <br />
-        Move
+    <section className="mx-auto grid max-w-7xl items-center gap-x-8 gap-y-4 px-6 pt-6 md:gap-y-6 md:pt-16 pb-14 md:grid-cols-2 md:py-16">
+      <div className="md:self-end">
+        <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-cyan sm:text-sm">
+          <span aria-hidden="true" className="h-0.5 w-8 bg-cyan" />
+          {d.academy.city} &amp; online
+        </p>
+        <h1 className="mt-5 font-shoulders text-[clamp(3.5rem,17vw,8rem)] leading-[0.88] font-black uppercase tracking-tight md:text-[clamp(4rem,10.5vw,8.5rem)]">
+          Freestyle
+          <span className="block text-magenta">Dance</span>
+        </h1>
       </div>
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-12 md:grid-cols-[1.2fr_1fr] md:pb-24 md:pt-16">
-        <div>
-          <p className="font-semibold text-cyan">Hip-hop, contemporary, Bollywood, Zumba</p>
-          <h1 className="mt-3 font-shoulders text-[clamp(4.5rem,13vw,10.5rem)] font-black uppercase leading-[0.82] tracking-tight">
-            Move loud.
-          </h1>
-          <p className="mt-6 max-w-[44ch] text-xl leading-relaxed text-chalk/85">
-            Geeta teaches kids at home across {d.academy.city}, and teens and adults live on video call. Total beginners
-            welcome, and your first class is free.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <EnquiryButton
-              style="freestyle"
-              className="bg-magenta px-7 py-4 text-lg font-bold uppercase tracking-wide text-void transition-colors hover:bg-cyan"
-            >
-              Book free trial
-            </EnquiryButton>
-            <EnquiryButton
-              style="freestyle"
-              intent="admission"
-              className="border-2 border-chalk px-7 py-4 text-lg font-bold uppercase tracking-wide transition-colors hover:border-cyan hover:text-cyan"
-            >
-              Enrol now
-            </EnquiryButton>
-          </div>
-          <a
-            href={waHref("freestyle", d.academy.whatsappNumber)}
-            target="_blank"
-            rel="noopener"
-            className="mt-6 inline-flex items-center gap-2 font-semibold text-chalk/75 hover:text-cyan"
-          >
-            <WhatsAppIcon /> Questions? Message us on WhatsApp
-          </a>
-          <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6">
-            {d.stats.freestyle.map((s) => (
-              <div key={s.label}>
-                <dt className="sr-only">{s.label}</dt>
-                <dd className="font-shoulders text-4xl font-black text-magenta sm:text-5xl">{s.value}</dd>
-                <dd className="text-sm font-semibold text-chalk/70">{s.label}</dd>
-              </div>
-            ))}
-          </dl>
+      <PhotoSlot
+        style="freestyle"
+        priority
+        src={upload ?? "/dance/freestyle-hero.webp"}
+        alt={upload ? "Freestyle dance" : "A street dancer in a magenta jacket leaping against cyan brush strokes"}
+        className={`mx-auto w-full md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-none ${upload ? "aspect-[4/5] max-w-72" : "aspect-square max-w-[min(56vw,28svh)] sm:max-w-sm"}`}
+      />
+      <div className="md:self-start">
+        <p className="max-w-[44ch] leading-relaxed sm:text-lg text-chalk/85">
+          Try hip-hop, contemporary, Bollywood or Zumba with Geeta. Kids can learn at home in {d.academy.city}.
+          All ages can join live online.
+        </p>
+        <p className="mt-3 font-semibold">New to dance? Your first class is free.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <EnquiryButton style="freestyle"
+            className="bg-magenta px-4 py-3.5 text-sm font-bold uppercase text-void transition-colors hover:bg-cyan lg:px-6 lg:text-base">
+            Book free trial <span aria-hidden="true">&rarr;</span>
+          </EnquiryButton>
+          <EnquiryButton style="freestyle" intent="admission"
+            className="border-2 border-chalk px-4 py-3 text-sm font-bold uppercase transition-colors hover:border-cyan hover:text-cyan lg:px-6 lg:text-base">
+            Enrol now
+          </EnquiryButton>
         </div>
-        <div className="relative mx-auto w-full max-w-md rotate-2">
-          <PhotoSlot
-            style="freestyle"
-            priority
-            src={mediaUrl(d.heroImages.freestyle)}
-            alt="A dancer mid-way through a hip-hop routine"
-            className="scanlines aspect-[4/5] w-full border-4 border-chalk"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute -top-3 left-8 h-7 w-28 -rotate-6 bg-cyan/80 mix-blend-screen"
-          />
-        </div>
+        <a href={waHref("freestyle", d.academy.whatsappNumber)} target="_blank" rel="noopener"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-chalk/75 hover:text-cyan">
+          <WhatsAppIcon /> Questions? Message Geeta on WhatsApp
+        </a>
       </div>
+      {d.stats.freestyle.length > 0 && (
+        <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-chalk/20 pt-6 md:col-span-2">
+          {d.stats.freestyle.map((s) => (
+            <div key={s.label} className="flex flex-col gap-1 md:flex-row md:items-center md:justify-center md:gap-4">
+              <dt className="text-xs font-semibold text-chalk/75 sm:text-sm">{s.label}</dt>
+              <dd className="order-first font-shoulders text-3xl font-black uppercase text-cyan sm:text-4xl">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   );
 }
@@ -216,37 +202,49 @@ function Styles({ d }: { d: SiteData }) {
       <p className="mt-4 max-w-[50ch] text-lg text-chalk/75">
         Not sure which one? Book a trial and Geeta will help you choose.
       </p>
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
+      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {progs(d).map((p, i) => (
-          <article key={p.id} className={`flex flex-col border-t-8 bg-concrete ${accent[i % 2]}`}>
+          <article key={p.id} className={`flex min-w-0 flex-col border-t-4 bg-concrete ${accent[i % 2]}`}>
             <PhotoSlot style="freestyle" src={mediaUrl(p.imageUrl)} alt={`${p.name} class`} programId={p.id} className="aspect-[16/9]" />
-            <div className="flex flex-1 flex-col p-6 sm:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="font-shoulders text-4xl font-black uppercase md:text-5xl">{p.name}</h3>
-                <span className="shrink-0 text-chalk/70">{p.ages}</span>
-              </div>
-              <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-chalk/85">{p.summary}</p>
-              <ul className="mt-5 flex flex-wrap gap-2">
+            <div className="flex flex-1 flex-col p-5 lg:px-4 xl:px-5">
+              <h3 className="font-shoulders text-3xl leading-tight font-black uppercase lg:text-2xl xl:text-3xl">{p.name}</h3>
+              <span className="mt-1 text-sm text-chalk/70">{p.ages}</span>
+              <p className="mt-3 leading-relaxed text-chalk/85">{p.summary}</p>
+              <ul className="mt-4 flex flex-wrap gap-1.5">
                 {p.levels.map((l) => (
-                  <li key={l} className="border border-chalk/30 px-3 py-1 text-sm font-semibold">
+                  <li key={l} className="border border-chalk/30 px-2 py-1 text-xs font-semibold">
                     {l}
                   </li>
                 ))}
               </ul>
-              <div className="mt-auto flex items-center justify-between gap-4 pt-8">
-                <span className="text-lg">
-                  {rupees(p.monthlyFee)} <span className="text-chalk/60">online</span>
+              <div className="mt-auto flex flex-col gap-4 pt-6">
+                <dl aria-label="Monthly fees" className="space-y-2 border-t border-chalk/15 pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="flex items-center gap-2 text-sm text-chalk/85">
+                      <svg aria-hidden="true" className="size-5 text-magenta" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                        <rect x="2" y="6" width="14" height="12" rx="2" />
+                        <path d="m16 10 6-3v10l-6-3" />
+                      </svg>
+                      {p.homeFee == null ? "Online only" : "Online"}
+                    </dt>
+                    <dd className="font-semibold tabular-nums">{rupees(p.monthlyFee)}</dd>
+                  </div>
                   {p.homeFee != null && (
-                    <>
-                      <br />
-                      {rupees(p.homeFee)} <span className="text-chalk/60">at home</span>
-                    </>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="flex items-center gap-2 text-sm text-chalk/85">
+                        <svg aria-hidden="true" className="size-5 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9" />
+                        </svg>
+                        At home
+                      </dt>
+                      <dd className="font-semibold tabular-nums">{rupees(p.homeFee)}</dd>
+                    </div>
                   )}
-                </span>
+                </dl>
                 <EnquiryButton
                   style="freestyle"
                   programId={p.id}
-                  className="bg-chalk px-5 py-2.5 font-bold uppercase text-void hover:bg-cyan"
+                  className="w-full bg-chalk px-2 py-3 text-sm font-bold uppercase text-void hover:bg-cyan"
                 >
                   Try {p.name.split(" ")[0]}
                 </EnquiryButton>
@@ -262,25 +260,36 @@ function Styles({ d }: { d: SiteData }) {
 function Choreography({ d }: { d: SiteData }) {
   const events = forStyle(d.events, "freestyle");
   return (
-    <section className="mx-auto grid max-w-7xl gap-16 px-6 py-20 md:py-28 lg:grid-cols-[1.4fr_1fr]">
-      <div>
-        <h2 className="font-shoulders text-5xl font-black uppercase leading-[0.9] md:text-7xl">Sangeet coming up?</h2>
-        <p className="mt-5 max-w-[48ch] text-lg text-chalk/80">
-          Geeta choreographs weddings, events, school annual days and college fests. She sets the routine to your song and
-          teaches it at home or on video call, so family in other cities can learn it too.
-        </p>
+    <section id="choreography" className="mx-auto max-w-7xl scroll-mt-20 px-6 py-20 md:py-28">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h2 className="font-shoulders text-5xl font-black uppercase leading-none md:text-7xl">
+            Event <span className="text-cyan">choreography</span>
+          </h2>
+          <p className="mt-4 max-w-[60ch] text-lg text-chalk/80">
+            Pick your songs. Geeta creates a routine for your group and teaches it in person or on a live video call.
+          </p>
+        </div>
         <Link
-          href="/choreography"
-          className="mt-8 inline-block bg-cyan px-6 py-3.5 text-lg font-bold uppercase text-void hover:bg-magenta"
+          href="/choreography#plan"
+          className="bg-cyan px-6 py-3.5 font-bold uppercase text-void hover:bg-magenta"
         >
-          Plan a choreography
+          Plan your event
         </Link>
       </div>
       <div>
-        <ul className="divide-y divide-chalk/15 border-y border-chalk/15">
-          {choreography.map((c) => (
-            <li key={c.id} className="py-5">
-              <h3 className="font-shoulders text-3xl font-black uppercase">{c.title}</h3>
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+          {choreography.map((c, i) => (
+            <li key={c.id}>
+              <Link href={`/choreography#${c.id}`}
+                className={`group flex h-full flex-col border-t-4 bg-concrete hover:bg-smoke ${accent[i % 2]}`}>
+                <Image src={`/choreography/freestyle-${c.id}.webp`} alt="" width={880} height={495}
+                  sizes="(min-width: 1280px) 290px, (min-width: 1024px) 23vw, 46vw" className="h-auto w-full" />
+                <h3 className="flex flex-1 items-center justify-between gap-1 p-3 font-shoulders text-xl leading-tight font-black uppercase sm:p-4 sm:text-2xl">
+                  {c.title}
+                  <span aria-hidden="true" className={i % 2 ? "text-cyan" : "text-magenta"}>&#8599;</span>
+                </h3>
+              </Link>
             </li>
           ))}
         </ul>
@@ -303,88 +312,73 @@ function Choreography({ d }: { d: SiteData }) {
   );
 }
 
-function Reviews({ d }: { d: SiteData }) {
-  const list = d.testimonials.filter((t) => t.style === "freestyle");
-  return (
-    <section className="halftone">
-      <div className="mx-auto grid max-w-7xl gap-6 px-6 py-20 md:grid-cols-2 md:py-24">
-        {list.map((t, i) => (
-          <figure key={t.quote} className={`bg-void p-8 ${i % 2 ? "md:mt-12 md:rotate-1" : "md:-rotate-1"}`}>
-            <blockquote className="font-shoulders text-3xl font-bold uppercase leading-tight md:text-4xl">{t.quote}</blockquote>
-            <figcaption className="mt-5 font-semibold text-cyan">
-              {t.name}, <span className="text-chalk/70">{t.detail}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Prices({ d }: { d: SiteData }) {
+  const programs = progs(d);
+  if (!programs.length) return null;
+  const hasHome = programs.some((p) => p.homeFee != null);
+  const modes = hasHome ? (["online", "home"] as const) : (["online"] as const);
+
   return (
-    <section id="prices" className="mx-auto max-w-7xl scroll-mt-20 px-6 py-20 md:py-28">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr]">
-        <div>
-          <h2 className="font-shoulders text-5xl font-black uppercase md:text-7xl">Prices</h2>
-          <p className="mt-5 max-w-[40ch] text-lg text-chalk/85">{fees.trialNote}</p>
-          <p className="mt-3 max-w-[40ch] text-chalk/65">
-            Home classes cost more because Geeta travels to you. Pay monthly by UPI, card or netbanking. Want two styles? Ask
-            about combo pricing.
-          </p>
-        </div>
-        <div>
-          <table className="w-full border-collapse border-t-2 border-chalk text-left">
-            <caption className="sr-only">Monthly fees, online and at home</caption>
-            <thead>
-              <tr className="border-b border-chalk/15 text-sm font-semibold text-chalk/65">
-                <th scope="col" className="py-3">
-                  <span className="sr-only">Style</span>
-                </th>
-                <th scope="col" className="py-3 text-right">Online</th>
-                <th scope="col" className="py-3 pl-4 text-right">At home</th>
-              </tr>
-            </thead>
-            <tbody>
-              {progs(d).map((p) => (
-                <tr key={p.id} className="border-b border-chalk/15">
-                  <th scope="row" className="py-4 font-shoulders text-2xl font-black uppercase sm:text-3xl">
-                    {p.name}
-                  </th>
-                  <td className="py-4 text-right text-lg">{rupees(p.monthlyFee)}</td>
-                  <td className="py-4 pl-4 text-right text-lg">
-                    {p.homeFee != null ? rupees(p.homeFee) : <span className="text-chalk/55">Online only</span>}
-                  </td>
-                </tr>
-              ))}
-              <tr className="border-b border-chalk/15">
-                <th scope="row" className="py-4 text-lg font-normal">
-                  Admission, one time
-                </th>
-                <td colSpan={2} className="py-4 text-right text-lg">
-                  {rupees(d.academy.admissionFee)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="mt-2 text-sm text-chalk/55">Fees are per month.</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <EnquiryButton
-              style="freestyle"
-              intent="admission"
-              className="flex-1 bg-magenta px-6 py-4 text-lg font-bold uppercase text-void hover:bg-cyan"
-            >
-              Enrol now
-            </EnquiryButton>
-            <EnquiryButton
-              style="freestyle"
-              className="flex-1 border-2 border-chalk px-6 py-4 text-lg font-bold uppercase hover:border-cyan hover:text-cyan"
-            >
-              Free trial first
-            </EnquiryButton>
-          </div>
-        </div>
+    <section id="prices" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
+      <div className="text-center">
+        <p className="text-sm font-bold uppercase tracking-[0.18em] text-cyan">Monthly prices</p>
+        <h2 className="mt-3 font-shoulders text-5xl font-black uppercase md:text-7xl">
+          Your first class is <span className="text-magenta">free</span>
+        </h2>
+        <p className="mt-4 text-chalk/80 md:text-lg">
+          Pay only if you join. The one-time admission fee is {rupees(d.academy.admissionFee)}.
+        </p>
       </div>
+      <div className={hasHome ? "mt-10 grid gap-6 md:grid-cols-2" : "mx-auto mt-10 max-w-lg"}>
+        {modes.map((mode) => {
+          const home = mode === "home";
+          return (
+            <article key={mode} className={`flex flex-col border-t-4 bg-concrete p-5 sm:p-8 ${home ? "border-cyan" : "border-magenta"}`}>
+              <h3 className="font-shoulders text-4xl font-black uppercase sm:text-5xl">
+                {home ? "At home" : "Live online"}
+              </h3>
+              <p className="mt-2 flex-1 text-chalk/75">
+                {home ? `For children ${serviceArea(d.academy)}` : "For all ages, anywhere"}
+              </p>
+              <dl className="my-6 divide-y divide-chalk/15 border-y border-chalk/15">
+                {programs.map((p) => {
+                  const fee = home ? p.homeFee : p.monthlyFee;
+                  return (
+                    <div key={p.id} className="flex items-center justify-between gap-3 py-4">
+                      <dt className="font-semibold">{p.name}</dt>
+                      <dd className="shrink-0 tabular-nums">
+                        {fee == null ? (
+                          <span className="text-sm text-chalk/70">Online only</span>
+                        ) : (
+                          <strong className="text-lg">{rupees(fee)}</strong>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+              <EnquiryButton
+                style="freestyle"
+                mode={mode}
+                className={`px-3 py-4 font-bold uppercase text-void transition-colors hover:bg-chalk ${home ? "bg-cyan" : "bg-magenta"}`}
+              >
+                {home ? "Book a free home trial" : "Book a free online trial"} <span aria-hidden="true">&rarr;</span>
+              </EnquiryButton>
+              <EnquiryButton
+                style="freestyle"
+                mode={mode}
+                intent="admission"
+                className="mt-2 self-center px-4 py-3 font-bold uppercase underline underline-offset-4 hover:text-cyan"
+              >
+                Enrol now
+              </EnquiryButton>
+            </article>
+          );
+        })}
+      </div>
+      <p className="mt-6 text-center text-chalk/75">
+        Pay monthly by UPI, card or netbanking. Taking two styles? Ask Geeta about combo pricing.
+      </p>
     </section>
   );
 }
@@ -453,6 +447,7 @@ function Footer({ d }: { d: SiteData }) {
           </a>
         </p>
       </div>
+      <PolicyLinks />
     </footer>
   );
 }

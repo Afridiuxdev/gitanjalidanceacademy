@@ -58,6 +58,7 @@ export function PhotoSlot({
   programId,
   teacher = false,
   className = "",
+  imageClassName = "object-center",
   priority,
 }: {
   style: Style;
@@ -66,10 +67,12 @@ export function PhotoSlot({
   programId?: string;
   teacher?: boolean;
   className?: string;
+  /** Which part of the photo stays in view when it is cropped, e.g. "object-top". */
+  imageClassName?: string;
   priority?: boolean;
 }) {
   const accessory = style === "classical" ? "bells" : "sneakers";
-  const program = programId && programPhotos.has(programId) ? programId : undefined;
+  const program = programId && programPhotos.has(programId) ? `${programId}-illustration` : undefined;
   const fallback = teacher ? accessory : program ?? style;
   const photo = src || `/dance/${fallback}.webp`;
   return (
@@ -82,7 +85,7 @@ export function PhotoSlot({
         // Next's optimizer refuses to fetch from a local API in development.
         unoptimized={/^https?:\/\/(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(photo)}
         sizes={teacher && style === "classical" ? "144px" : "(min-width: 768px) 50vw, 100vw"}
-        className="object-cover"
+        className={`object-cover ${imageClassName}`}
       />
     </div>
   );
@@ -91,26 +94,35 @@ export function PhotoSlot({
 export function FaqList({ style, faqs }: { style: Style; faqs: Faq[] }) {
   const classical = style === "classical";
   const items = faqs.filter((f) => f.style === style || f.style === "both");
+  const questions = items.map((f) => (
+    <details key={f.q} className={`group ${classical ? "" : "bg-concrete"}`}>
+      <summary
+        className={`flex items-center justify-between gap-6 py-5 text-lg ${
+          classical ? "font-medium" : "px-5 font-semibold"
+        }`}
+      >
+        {f.q}
+        <span
+          aria-hidden="true"
+          className={`shrink-0 text-2xl transition-transform group-open:rotate-45 ${classical ? "text-maroon" : "text-magenta"}`}
+        >
+          +
+        </span>
+      </summary>
+      <p className={`max-w-[65ch] pb-5 leading-relaxed ${classical ? "text-ink/80" : "px-5 text-chalk/75"}`}>{f.a}</p>
+    </details>
+  ));
+  const middle = Math.ceil(questions.length / 2);
   return (
-    <div className={classical ? "divide-y divide-ink/15 border-y border-ink/15" : "space-y-2"}>
-      {items.map((f) => (
-        <details key={f.q} className={`group ${classical ? "" : "bg-concrete"}`}>
-          <summary
-            className={`flex items-center justify-between gap-6 py-5 text-lg ${
-              classical ? "font-medium" : "px-5 font-semibold"
-            }`}
-          >
-            {f.q}
-            <span
-              aria-hidden="true"
-              className={`shrink-0 text-2xl transition-transform group-open:rotate-45 ${classical ? "text-maroon" : "text-magenta"}`}
-            >
-              +
-            </span>
-          </summary>
-          <p className={`max-w-[65ch] pb-5 leading-relaxed ${classical ? "text-ink/80" : "px-5 text-chalk/75"}`}>{f.a}</p>
-        </details>
-      ))}
+    <div className={`grid items-start md:grid-cols-2 ${classical ? "gap-x-14" : "gap-x-6 gap-y-2"}`}>
+      <div className={classical ? "divide-y divide-ink/15 border-y border-ink/15" : "space-y-2"}>
+        {questions.slice(0, middle)}
+      </div>
+      {middle < questions.length && (
+        <div className={classical ? "divide-y divide-ink/15 border-b border-ink/15 md:border-t" : "space-y-2"}>
+          {questions.slice(middle)}
+        </div>
+      )}
     </div>
   );
 }

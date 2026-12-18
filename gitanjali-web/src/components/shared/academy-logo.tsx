@@ -1,7 +1,22 @@
 import Image from "next/image";
 import { academy } from "@/content/site";
 
-export function AcademyLogo() {
+export function AcademyLogo({ freestyle = false }: { freestyle?: boolean }) {
+  if (freestyle) {
+    return (
+      <span
+        role="img"
+        aria-label={academy.name}
+        className="block aspect-[100/31] w-32 sm:w-40"
+        style={{
+          mask: "url(/gitanjali-logo.png) center / contain no-repeat",
+          // Split the colours in the gaps between the emblem, name and subtitle.
+          background: "linear-gradient(to right, var(--color-magenta) 30%, transparent 30%), linear-gradient(var(--color-chalk) 69%, var(--color-cyan) 69%)",
+        }}
+      />
+    );
+  }
+
   return (
     <Image
       src="/gitanjali-logo.png"

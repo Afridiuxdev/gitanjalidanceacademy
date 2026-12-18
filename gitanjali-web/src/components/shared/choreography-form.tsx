@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { ChoiceField, DateField } from "./form-fields";
+import { PolicyLinks } from "./policy-links";
 import { useState } from "react";
 import { whatsappLink } from "@/content/site";
 
@@ -15,8 +18,7 @@ type Status =
 const field =
   "w-full border-0 border-b-2 border-ink/25 bg-transparent px-0 py-2 text-lg focus:border-maroon focus:outline-none focus:ring-0";
 const label = "text-sm font-medium text-ink/80";
-const choice =
-  "cursor-pointer border-2 border-ink/20 px-3 py-2.5 text-center font-medium has-[:checked]:border-maroon has-[:checked]:bg-maroon has-[:checked]:text-silk has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-maroon";
+const theme = { field, label };
 
 /** Enquiry for wedding, event, school and college choreography. Saved as a CHOREOGRAPHY lead. */
 export function ChoreographyForm({
@@ -94,14 +96,17 @@ export function ChoreographyForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 border-2 border-gold bg-white/70 p-6 sm:p-8">
+    <form onSubmit={onSubmit} className="@container space-y-6 border-2 border-gold bg-white/70 p-6 sm:p-8">
       <fieldset>
         <legend className={`mb-2 ${label}`}>What is it for</legend>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 @min-[28rem]:grid-cols-4">
           {types.map((t, i) => (
-            <label key={t.id} className={choice}>
-              <input type="radio" name="eventType" value={t.title} required defaultChecked={i === 0} className="sr-only" />
-              {t.title}
+            <label key={t.id} className="relative flex cursor-pointer flex-col border-2 border-ink/20 text-center hover:border-gold has-checked:border-maroon has-checked:bg-maroon has-checked:text-silk has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-maroon">
+              <input type="radio" name="eventType" value={t.title} required defaultChecked={i === 0} className="peer sr-only" />
+              <Image src={`/choreography/${t.id}.webp`} alt="" width={1280} height={720}
+                sizes="(min-width: 1024px) 150px, 42vw" className="h-auto w-full" />
+              <span aria-hidden="true" className="absolute top-1 right-1 hidden size-5 place-items-center rounded-full bg-gold-soft font-bold text-maroon-deep peer-checked:grid">&#10003;</span>
+              <span className="grid flex-1 place-items-center px-1 py-2 text-sm leading-tight font-semibold">{t.title}</span>
             </label>
           ))}
         </div>
@@ -126,20 +131,9 @@ export function ChoreographyForm({
             className={field}
           />
         </label>
-        <label className="block">
-          <span className={label}>Event date, if fixed</span>
-          <input name="eventDate" type="date" className={field} />
-        </label>
-        <label className="block">
-          <span className={label}>How many dancers</span>
-          <select name="groupSize" defaultValue="" className={field}>
-            <option value="">Not sure yet</option>
-            <option>1 or 2</option>
-            <option>3 to 10</option>
-            <option>11 to 30</option>
-            <option>More than 30</option>
-          </select>
-        </label>
+        <DateField name="eventDate" label="Event date, if fixed" theme={theme} />
+        <ChoiceField name="groupSize" label="How many dancers" theme={theme}
+          placeholder="Not sure yet" options={["1 or 2", "3 to 10", "11 to 30", "More than 30"]} />
       </div>
 
       <label className="block">
@@ -175,6 +169,7 @@ export function ChoreographyForm({
         </p>
       )}
 
+      <PolicyLinks inForm />
       <button
         type="submit"
         disabled={status.kind === "sending"}
