@@ -13,10 +13,10 @@ const files = [
   "/manifest.webmanifest",
   "/icon.png",
   "/apple-icon.png",
-  "/opengraph-image",
-  "/classical/opengraph-image",
-  "/freestyle/opengraph-image",
-  "/choreography/opengraph-image",
+  "/opengraph-image.jpg",
+  "/classical/opengraph-image.jpg",
+  "/freestyle/opengraph-image.jpg",
+  "/choreography/opengraph-image.jpg",
 ];
 
 rmSync(out, { recursive: true, force: true });
