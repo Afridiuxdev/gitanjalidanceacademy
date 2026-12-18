@@ -12,14 +12,14 @@ import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
 import { getSiteData, type SiteData } from "@/lib/site-data";
 import { mediaUrl } from "@/lib/api";
-import { JsonLd, businessJsonLd, faqJsonLd } from "@/lib/seo";
+import { JsonLd, businessJsonLd, faqJsonLd, shareMeta } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Bharatanatyam and Kathak classes",
   description:
     "Bharatanatyam and Kathak with Geeta: home classes for children across Chennai, and live video-call classes for every age. Exam and arangetram preparation. Book a free trial class.",
   alternates: { canonical: "/classical" },
-  openGraph: { url: "/classical", title: "Bharatanatyam and Kathak classes | Gitanjali Dance Academy" },
+  ...shareMeta("/classical", "Bharatanatyam and Kathak classes with Geeta | Gitanjali Dance Academy", "Home classes for kids in Chennai and live online classes for all ages, from the first adavu to arangetram. First class free."),
 };
 
 const nav = [

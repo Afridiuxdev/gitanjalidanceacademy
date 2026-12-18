@@ -108,3 +108,16 @@ export async function googleFont(family: string, text: string, weight = 400): Pr
 }
 
 export const shareSize = { width: 1200, height: 630 };
+
+/* ---------- Share text ---------- */
+
+/**
+ * Open Graph and Twitter fields for a page. A page's openGraph replaces the layout's whole object,
+ * so every page passes through here to keep the site name, locale and description in shares.
+ */
+export function shareMeta(url: string, title: string, description: string) {
+  return {
+    openGraph: { type: "website" as const, siteName: "Gitanjali Dance Academy", locale: "en_IN", url, title, description },
+    twitter: { card: "summary_large_image" as const, title, description },
+  };
+}

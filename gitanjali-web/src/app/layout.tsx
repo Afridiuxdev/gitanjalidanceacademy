@@ -3,7 +3,7 @@ import { MusicToggle } from "@/components/shared/music-toggle";
 import { Archivo, Big_Shoulders, Rozha_One, Spectral } from "next/font/google";
 import { EnquiryProvider } from "@/components/shared/enquiry";
 import { getSiteData } from "@/lib/site-data";
-import { siteUrl } from "@/lib/seo";
+import { shareMeta, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const rozha = Rozha_One({ weight: "400", subsets: ["latin"], variable: "--font-rozha-one", display: "swap" });
@@ -22,15 +22,13 @@ export const metadata: Metadata = {
   // The GitHub Pages preview is for review only: keep it out of search results.
   ...(process.env.PAGES_PREVIEW === "1" ? { robots: { index: false, follow: false } } : {}),
   title: {
-    default: "Gitanjali Dance Academy | Classical and freestyle dance classes",
+    default: "Gitanjali Dance Academy | Dance classes in Chennai and online",
     template: "%s | Gitanjali Dance Academy",
   },
-  description:
-    "Bharatanatyam, Kathak, hip-hop, contemporary, Bollywood and Zumba classes for kids and adults. Book a free trial class.",
+  description: "Learn Bharatanatyam, Kathak, hip-hop, Bollywood and Zumba with Geeta. Home classes for kids in Chennai, live online classes for all ages. First class free.",
   alternates: { canonical: "/" },
   applicationName: "Gitanjali Dance Academy",
-  openGraph: { type: "website", siteName: "Gitanjali Dance Academy", locale: "en_IN" },
-  twitter: { card: "summary_large_image" },
+  ...shareMeta("/", "Gitanjali Dance Academy | Dance classes in Chennai and online", "Learn Bharatanatyam, Kathak, hip-hop, Bollywood and Zumba with Geeta. Home classes for kids in Chennai, live online classes for all ages. First class free."),
   formatDetection: { telephone: false },
 };
 

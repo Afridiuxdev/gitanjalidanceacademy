@@ -13,14 +13,14 @@ import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
 import { forStyle, getSiteData, type SiteData } from "@/lib/site-data";
 import { mediaUrl } from "@/lib/api";
-import { JsonLd, businessJsonLd, faqJsonLd } from "@/lib/seo";
+import { JsonLd, businessJsonLd, faqJsonLd, shareMeta } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Hip-hop, contemporary, Bollywood and Zumba classes",
   description:
     "Hip-hop, contemporary, Bollywood and Zumba with Geeta: home classes for kids across Chennai, live video-call classes for teens and adults. Beginners welcome. Book a free trial class.",
   alternates: { canonical: "/freestyle" },
-  openGraph: { url: "/freestyle", title: "Hip-hop, contemporary, Bollywood and Zumba classes | Gitanjali Dance Academy" },
+  ...shareMeta("/freestyle", "Hip-hop, Bollywood, contemporary and Zumba classes | Gitanjali Dance Academy", "Beginners welcome. Kids learn at home in Chennai, teens and adults live on video call. First class free."),
 };
 
 const nav = [

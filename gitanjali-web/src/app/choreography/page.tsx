@@ -8,14 +8,14 @@ import { ChoreographyForm } from "@/components/shared/choreography-form";
 import { WhatsAppIcon } from "@/components/shared/ui";
 import { choreography, whatsappLink } from "@/content/site";
 import { getSiteData, type SiteData } from "@/lib/site-data";
-import { JsonLd, businessJsonLd, faqJsonLd, siteUrl } from "@/lib/seo";
+import { JsonLd, businessJsonLd, faqJsonLd, siteUrl, shareMeta } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Wedding, sangeet, event, school and college choreography",
   description:
     "Dance choreography by Geeta in Chennai: sangeet and wedding dances, family and corporate events, school annual days and college fests. Rehearsals at your home or venue, or on video call.",
   alternates: { canonical: "/choreography" },
-  openGraph: { url: "/choreography", title: "Wedding and event choreography | Gitanjali Dance Academy" },
+  ...shareMeta("/choreography", "Wedding, sangeet and event choreography by Geeta | Gitanjali Dance Academy", "Sangeet and wedding dances, school annual days and college fests. Rehearsals at your venue in Chennai or on video call."),
 };
 
 /** The order a booking actually runs in, so the numbers carry meaning. */

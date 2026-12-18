@@ -16,6 +16,7 @@ const files = [
   "/opengraph-image",
   "/classical/opengraph-image",
   "/freestyle/opengraph-image",
+  "/choreography/opengraph-image",
 ];
 
 rmSync(out, { recursive: true, force: true });
