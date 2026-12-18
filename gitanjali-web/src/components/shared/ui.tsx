@@ -49,56 +49,41 @@ export function StickyCta({ style, whatsapp }: { style: Style; whatsapp: string 
   );
 }
 
-/**
- * Image slot. Shows the photo when `src` is set; otherwise a styled placeholder
- * describing the shot to take, so the layout reads correctly before real media arrives.
- */
+const programPhotos = new Set(["bharatanatyam", "kathak", "hiphop", "contemporary", "bollywood", "zumba"]);
+
 export function PhotoSlot({
   style,
   src,
   alt,
-  shot,
+  programId,
+  teacher = false,
   className = "",
   priority,
 }: {
   style: Style;
   src?: string;
   alt: string;
-  shot: string;
+  programId?: string;
+  teacher?: boolean;
   className?: string;
   priority?: boolean;
 }) {
-  if (src) {
-    return (
-      <div className={`relative overflow-hidden ${className}`}>
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          priority={priority}
-          // Uploaded photos are resized and converted by Next's optimiser (see images.remotePatterns),
-          // except from a local API in development, which the optimiser refuses to fetch.
-          unoptimized={/^https?:\/\/(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(src)}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="object-cover"
-        />
-      </div>
-    );
-  }
-  const classical = style === "classical";
+  const accessory = style === "classical" ? "bells" : "sneakers";
+  const program = programId && programPhotos.has(programId) ? programId : undefined;
+  const fallback = teacher ? accessory : program ?? style;
+  const photo = src || `/dance/${fallback}.webp`;
   return (
-    <div
-      role="img"
-      aria-label={alt}
-      className={`relative flex items-end overflow-hidden ${classical ? "kolam-dots" : "halftone"} ${className}`}
-    >
-      <span
-        className={`m-4 max-w-[26ch] px-2.5 py-1.5 text-xs ${
-          classical ? "bg-silk/90 font-spectral italic text-ink" : "-rotate-2 bg-chalk font-archivo font-semibold text-void"
-        }`}
-      >
-        Photo: {shot}
-      </span>
+    <div className={`relative overflow-hidden ${className}`}>
+      <Image
+        src={photo}
+        alt={!src && (teacher || (programId && !program)) ? "" : alt}
+        fill
+        preload={priority}
+        // Next's optimizer refuses to fetch from a local API in development.
+        unoptimized={/^https?:\/\/(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(photo)}
+        sizes={teacher && style === "classical" ? "144px" : "(min-width: 768px) 50vw, 100vw"}
+        className="object-cover"
+      />
     </div>
   );
 }

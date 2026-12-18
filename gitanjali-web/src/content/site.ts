@@ -17,7 +17,7 @@ export const academy = {
   address: "12 Example Road, Your City 400001",
   mapUrl: "https://maps.google.com/?q=Gitanjali+Dance+Academy",
   hours: "Mon to Sat, 7 am to 9 pm",
-  instagram: "https://instagram.com/",
+  instagram: "https://www.instagram.com/gitanjaliofficial_/",
   youtube: "https://youtube.com/",
 };
 

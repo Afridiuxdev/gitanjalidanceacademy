@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GeetaProfile } from "@/components/shared/geeta-profile";
 import { fees, rupees, type Batch } from "@/content/site";
 import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
@@ -52,6 +53,7 @@ export default async function FreestylePage() {
         <Ticker d={d} />
         <Styles d={d} />
         <Schedule d={d} />
+        <GeetaProfile style="freestyle" />
         <Crew d={d} />
         <Reviews d={d} />
         <Prices d={d} />
@@ -179,7 +181,6 @@ function Hero({ d }: { d: SiteData }) {
             priority
             src={mediaUrl(d.heroImages.freestyle)}
             alt="Crew performing a hip-hop routine"
-            shot="10-second video loop of the crew mid-routine, shot low"
             className="scanlines aspect-[4/5] w-full border-4 border-chalk"
           />
           <span
@@ -222,7 +223,7 @@ function Styles({ d }: { d: SiteData }) {
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {progs(d).map((p, i) => (
           <article key={p.id} className={`flex flex-col border-t-8 bg-concrete ${accent[i % 2]}`}>
-            <PhotoSlot style="freestyle" src={mediaUrl(p.imageUrl)} alt={`${p.name} class`} shot={`${p.name} class, wide shot`} className="aspect-[16/9]" />
+            <PhotoSlot style="freestyle" src={mediaUrl(p.imageUrl)} alt={`${p.name} class`} programId={p.id} className="aspect-[16/9]" />
             <div className="flex flex-1 flex-col p-6 sm:p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 className="font-shoulders text-4xl font-black uppercase md:text-5xl">{p.name}</h3>
@@ -312,7 +313,7 @@ function Crew({ d }: { d: SiteData }) {
                 style="freestyle"
                 src={mediaUrl(t.photo)}
                 alt={`Portrait of ${t.name}`}
-                shot="action portrait"
+                teacher
                 className={`aspect-square w-full border-4 ${i % 2 ? "rotate-1 border-cyan" : "-rotate-1 border-magenta"}`}
               />
               <h3 className="mt-5 font-shoulders text-3xl font-black uppercase">{t.name}</h3>

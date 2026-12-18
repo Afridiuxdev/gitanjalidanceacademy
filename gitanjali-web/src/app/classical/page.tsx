@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GeetaProfile } from "@/components/shared/geeta-profile";
 import { classicalPath, fees, rupees } from "@/content/site";
 import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
@@ -38,6 +39,7 @@ export default async function ClassicalPage() {
         <Programs d={d} />
         <Path />
         <Batches d={d} />
+        <GeetaProfile style="classical" />
         <Gurus d={d} />
         <Voices d={d} />
         <Fees d={d} />
@@ -160,7 +162,6 @@ function Hero({ d }: { d: SiteData }) {
             priority
             src={mediaUrl(d.heroImages.classical)}
             alt="A student in aramandi, mid-performance"
-            shot="student in aramandi, warm stage light, full costume"
             className="arch arch-frame aspect-[3/4] w-full"
           />
         </div>
@@ -183,7 +184,7 @@ function Programs({ d }: { d: SiteData }) {
               style="classical"
               src={mediaUrl(p.imageUrl)}
               alt={`${p.name} class in progress`}
-              shot={`${p.name} pose`}
+              programId={p.id}
               className="arch aspect-[3/4] w-full"
             />
             <div>
@@ -321,7 +322,7 @@ function Gurus({ d }: { d: SiteData }) {
         <div className="mt-12 grid gap-12 md:grid-cols-2">
           {list.map((t) => (
             <article key={t.name} className="flex gap-6">
-              <PhotoSlot style="classical" src={mediaUrl(t.photo)} alt={`Portrait of ${t.name}`} shot="portrait" className="arch aspect-[3/4] w-28 shrink-0 sm:w-36" />
+              <PhotoSlot style="classical" src={mediaUrl(t.photo)} alt={`Portrait of ${t.name}`} teacher className="arch aspect-[3/4] w-28 shrink-0 sm:w-36" />
               <div>
                 <h3 className="font-rozha text-2xl text-maroon">{t.name}</h3>
                 <p className="italic text-ink/70">{t.role}</p>

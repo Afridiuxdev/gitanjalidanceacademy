@@ -2,7 +2,8 @@ import Link from "next/link";
 import { academy, whatsappLink } from "@/content/site";
 import { getSiteData } from "@/lib/site-data";
 import { EnquiryButton } from "@/components/shared/enquiry";
-import { WhatsAppIcon } from "@/components/shared/ui";
+import { mediaUrl } from "@/lib/api";
+import { PhotoSlot, WhatsAppIcon } from "@/components/shared/ui";
 import { JsonLd, businessJsonLd } from "@/lib/seo";
 
 export default async function Home() {
@@ -26,7 +27,10 @@ export default async function Home() {
         data-theme="classical"
         className="group relative flex min-h-[50dvh] flex-1 flex-col justify-end bg-maroon! text-silk! transition-[flex-grow] duration-500 ease-out md:min-h-dvh md:hover:grow-[1.5]"
       >
-        <div className="kolam-dots absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="absolute inset-0" aria-hidden="true">
+          <PhotoSlot style="classical" src={mediaUrl(d.heroImages.classical)} alt="" className="h-full" />
+          <div className="absolute inset-0 bg-linear-to-t from-maroon-deep via-maroon-deep/80 to-maroon-deep/10" />
+        </div>
         <div className="relative px-6 pb-14 pt-20 md:px-12 md:pb-24 lg:px-16">
           <p className="font-spectral text-lg italic text-gold-soft">Bharatanatyam and Kathak</p>
           <h2 className="mt-2 font-rozha text-[clamp(3.25rem,9vw,7.5rem)] leading-[0.95] text-gold">Classical</h2>
@@ -56,6 +60,10 @@ export default async function Home() {
         data-theme="freestyle"
         className="group relative flex min-h-[50dvh] flex-1 flex-col justify-end overflow-hidden transition-[flex-grow] duration-500 ease-out md:min-h-dvh md:hover:grow-[1.5]"
       >
+        <div className="absolute inset-0" aria-hidden="true">
+          <PhotoSlot style="freestyle" src={mediaUrl(d.heroImages.freestyle)} alt="" className="h-full" />
+          <div className="absolute inset-0 bg-linear-to-t from-void via-void/80 to-void/10" />
+        </div>
         <div
           aria-hidden="true"
           className="outline-type--magenta pointer-events-none absolute -right-4 top-16 select-none font-shoulders text-[clamp(8rem,22vw,20rem)] font-black uppercase leading-[0.8] opacity-40 md:top-32"
