@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { AcademyLogo } from "@/components/shared/academy-logo";
 import { academy, whatsappLink } from "@/content/site";
 import { getSiteData } from "@/lib/site-data";
 import { EnquiryButton } from "@/components/shared/enquiry";
@@ -11,16 +13,18 @@ export default async function Home() {
   return (
     <main className="relative flex min-h-dvh flex-col md:flex-row">
       <JsonLd data={businessJsonLd(d)} />
-      <h1 className="sr-only">{academy.name}: classical and freestyle dance classes</h1>
+      <h1 className="sr-only">
+        {academy.name}: classical and freestyle dance classes with Geeta, at home in {d.academy.city} and online
+      </h1>
 
       {/* Emblem straddling the seam */}
       <div className="pointer-events-none absolute left-1/2 top-10 z-20 hidden -translate-x-1/2 md:block">
-        <div className="flex size-28 flex-col items-center justify-center rounded-full border-2 border-gold bg-maroon-deep text-center shadow-[0_0_0_6px_#000]">
-          <span className="font-rozha text-3xl leading-none text-gold">G</span>
-          <span className="mt-1 font-spectral text-xs text-gold-soft">Gitanjali</span>
-        </div>
+        <Image src="/gitanjali-profile.png" alt="" width={160} height={160}
+          className="rounded-full border-2 border-gold shadow-[0_0_0_6px_#000]" />
       </div>
-      <p className="absolute left-6 top-6 z-20 font-rozha text-xl text-gold md:hidden">{academy.name}</p>
+      <div className="absolute left-6 top-4 z-20 rounded-lg bg-maroon-deep/95 px-3 py-2 md:hidden">
+        <AcademyLogo />
+      </div>
 
       {/* Classical half */}
       <section
@@ -76,7 +80,7 @@ export default async function Home() {
             Freestyle
           </h2>
           <p className="mt-4 max-w-[34ch] text-lg leading-relaxed text-chalk/85">
-            Beginners to battle-ready. Find your groove with a crew that has your back.
+            Kids learn at home with Geeta, everyone else live on video call. Beginners welcome.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
@@ -95,6 +99,13 @@ export default async function Home() {
         </div>
         <div className="h-[18px] bg-magenta" aria-hidden="true" />
       </section>
+
+      <Link
+        href="/choreography"
+        className="relative z-20 order-last bg-gold px-6 py-5 text-center font-semibold text-maroon-deep hover:bg-gold-soft md:absolute md:bottom-10 md:left-1/2 md:-translate-x-1/2 md:whitespace-nowrap md:rounded-full md:border-2 md:border-black md:px-6 md:py-3"
+      >
+        Wedding, event and school choreography
+      </Link>
 
       <a
         href={whatsappLink("Hi, I'd like to know about dance classes at Gitanjali.", d.academy.whatsappNumber)}

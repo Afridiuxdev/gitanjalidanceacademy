@@ -7,6 +7,7 @@ import com.gitanjali.api.common.AppClock;
 import com.gitanjali.api.common.NotFoundException;
 import com.gitanjali.api.fee.FeeInvoiceRepository;
 import com.gitanjali.api.fee.InvoiceStatus;
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.program.Program;
 import com.gitanjali.api.program.ProgramRepository;
 import jakarta.validation.Valid;
@@ -43,6 +44,7 @@ public class AdminStudentController {
             @Size(max = 40) String ageGroup,
             LocalDate dateOfBirth,
             @NotBlank(message = "Choose a class.") String programId,
+            String mode,
             Long batchId,
             LocalDate joinedOn,
             StudentStatus status,
@@ -141,6 +143,8 @@ public class AdminStudentController {
         s.setAgeGroup(blankToNull(f.ageGroup()));
         s.setDateOfBirth(f.dateOfBirth());
         s.setProgramId(p.getId());
+        ClassMode mode = ClassMode.parse(f.mode());
+        if (mode != null) s.setMode(mode);
         s.setBatchId(f.batchId());
         s.setJoinedOn(f.joinedOn() != null ? f.joinedOn() : (s.getJoinedOn() != null ? s.getJoinedOn() : clock.today()));
         if (f.status() != null) s.setStatus(f.status());
@@ -161,12 +165,13 @@ public class AdminStudentController {
         m.put("dateOfBirth", s.getDateOfBirth());
         m.put("programId", s.getProgramId());
         m.put("programName", p == null ? s.getProgramId() : p.getName());
+        m.put("mode", s.getMode());
         m.put("batchId", s.getBatchId());
         m.put("batchLabel", b == null ? null : b.label());
         m.put("joinedOn", s.getJoinedOn());
         m.put("status", s.getStatus());
         m.put("monthlyFee", s.getMonthlyFee());
-        m.put("effectiveFee", s.getMonthlyFee() != null ? s.getMonthlyFee() : (p == null ? null : p.getMonthlyFee()));
+        m.put("effectiveFee", s.getMonthlyFee() != null ? s.getMonthlyFee() : (p == null ? null : p.feeFor(s.getMode())));
         m.put("notes", s.getNotes());
         m.put("leadId", s.getLeadId());
         return m;

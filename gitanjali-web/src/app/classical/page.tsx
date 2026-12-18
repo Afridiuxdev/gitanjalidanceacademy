@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AcademyLogo } from "@/components/shared/academy-logo";
 import { GeetaProfile } from "@/components/shared/geeta-profile";
-import { classicalPath, fees, rupees } from "@/content/site";
+import { ClassModes } from "@/components/shared/class-modes";
+import { classicalPath, fees, rupees, serviceArea } from "@/content/site";
 import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
-import { getSiteData, nameOf, type SiteData } from "@/lib/site-data";
+import { getSiteData, type SiteData } from "@/lib/site-data";
 import { mediaUrl } from "@/lib/api";
 import { JsonLd, businessJsonLd, faqJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Bharatanatyam and Kathak classes",
   description:
-    "Guru-led Bharatanatyam and Kathak classes for children from age 5 and adults. Exam preparation and arangetram training. Book a free trial class.",
+    "Bharatanatyam and Kathak with Geeta: home classes for children across Chennai, and live video-call classes for every age. Exam and arangetram preparation. Book a free trial class.",
   alternates: { canonical: "/classical" },
   openGraph: { url: "/classical", title: "Bharatanatyam and Kathak classes | Gitanjali Dance Academy" },
 };
 
 const nav = [
   ["#classes", "Classes"],
-  ["#batches", "Batches"],
-  ["#gurus", "Gurus"],
+  ["#how", "Home or online"],
+  ["#geeta", "Geeta"],
   ["#fees", "Fees"],
   ["#faq", "FAQ"],
 ] as const;
@@ -37,10 +39,9 @@ export default async function ClassicalPage() {
       <main>
         <Hero d={d} />
         <Programs d={d} />
+        <ClassModes d={d} style="classical" />
         <Path />
-        <Batches d={d} />
         <GeetaProfile style="classical" />
-        <Gurus d={d} />
         <Voices d={d} />
         <Fees d={d} />
         <Gallery style="classical" items={d.gallery} />
@@ -62,9 +63,8 @@ function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-gold/30 bg-maroon-deep text-silk">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
-        <Link href="/" className="flex items-baseline gap-2">
-          <span className="font-rozha text-2xl text-gold">Gitanjali</span>
-          <span className="hidden text-sm italic text-gold-soft sm:inline">Dance Academy</span>
+        <Link href="/">
+          <AcademyLogo />
         </Link>
         <nav aria-label="Classical" className="hidden items-center gap-7 lg:flex">
           {nav.map(([href, label]) => (
@@ -72,6 +72,9 @@ function Header() {
               {label}
             </a>
           ))}
+          <Link href="/choreography" className="text-silk/85 hover:text-gold">
+            Choreography
+          </Link>
           <Link href="/freestyle" className="text-silk/85 hover:text-gold">
             Freestyle
           </Link>
@@ -98,6 +101,9 @@ function Header() {
                   {label}
                 </a>
               ))}
+              <Link href="/choreography" className="px-5 py-3 text-lg hover:bg-maroon">
+                Wedding and event choreography
+              </Link>
               <Link href="/freestyle" className="px-5 py-3 text-lg hover:bg-maroon">
                 Freestyle classes
               </Link>
@@ -120,8 +126,8 @@ function Hero({ d }: { d: SiteData }) {
             Learn classical dance the way it has always been taught.
           </h1>
           <p className="mt-6 max-w-[46ch] text-xl leading-relaxed text-silk/90">
-            Small batches, one guru, and a clear path from your first steps to the arangetram stage. For children from
-            age 5 and adults of any age.
+            One teacher, Geeta, and a clear path from your first steps to the arangetram stage. She comes to your home to
+            teach children in {d.academy.city}, and teaches every age live on video call.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <EnquiryButton
@@ -199,7 +205,10 @@ function Programs({ d }: { d: SiteData }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 text-ink/80">From {rupees(p.monthlyFee)} a month</p>
+              <p className="mt-5 text-ink/80">
+                {rupees(p.monthlyFee)} a month online
+                {p.homeFee != null && <>, {rupees(p.homeFee)} at home</>}
+              </p>
               <EnquiryButton
                 style="classical"
                 programId={p.id}
@@ -244,98 +253,6 @@ function Path() {
   );
 }
 
-function Batches({ d }: { d: SiteData }) {
-  const rows = d.batches.filter((b) => progs(d).some((p) => p.id === b.programId));
-  return (
-    <section id="batches" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:py-28">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="font-rozha text-4xl text-maroon md:text-5xl">Batch timings</h2>
-        <p className="italic text-ink/70">Batches are kept to 12 students.</p>
-      </div>
-
-      <table className="mt-10 hidden w-full border-collapse text-left md:table">
-        <thead>
-          <tr className="border-b-2 border-maroon text-sm text-ink/70">
-            <th className="py-3 font-medium">Class</th>
-            <th className="py-3 font-medium">Days</th>
-            <th className="py-3 font-medium">Time</th>
-            <th className="py-3 font-medium">For</th>
-            <th className="py-3 font-medium">Availability</th>
-            <th className="py-3">
-              <span className="sr-only">Book</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((b) => (
-            <tr key={b.programId + b.days + b.time} className="border-b border-ink/15 text-lg">
-              <td className="py-4 font-rozha text-maroon">{nameOf(d, b.programId)}</td>
-              <td className="py-4">{b.days}</td>
-              <td className="py-4">{b.time}</td>
-              <td className="py-4">{b.group}</td>
-              <td className={`py-4 ${b.seatsLeft <= 3 ? "font-semibold text-temple" : "text-ink/70"}`}>
-                {b.seatsLeft} {b.seatsLeft === 1 ? "seat" : "seats"} left
-              </td>
-              <td className="py-4 text-right">
-                <EnquiryButton
-                  style="classical"
-                  programId={b.programId}
-                  className="bg-maroon px-4 py-2 text-base font-semibold text-silk hover:bg-maroon-deep"
-                >
-                  Try this batch
-                </EnquiryButton>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <ul className="mt-8 space-y-3 md:hidden">
-        {rows.map((b) => (
-          <li key={b.programId + b.days + b.time} className="border-l-4 border-gold bg-white/60 p-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="font-rozha text-xl text-maroon">{nameOf(d, b.programId)}</span>
-              <span className={`text-sm ${b.seatsLeft <= 3 ? "font-semibold text-temple" : "text-ink/70"}`}>
-                {b.seatsLeft} left
-              </span>
-            </div>
-            <p className="mt-1">
-              {b.days}, {b.time}
-            </p>
-            <p className="text-ink/70">{b.group}</p>
-            <EnquiryButton style="classical" programId={b.programId} className="mt-3 font-semibold text-maroon underline underline-offset-4">
-              Try this batch
-            </EnquiryButton>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function Gurus({ d }: { d: SiteData }) {
-  const list = d.teachers.filter((t) => t.style === "classical");
-  return (
-    <section id="gurus" className="scroll-mt-24 border-t border-ink/10 bg-white/50">
-      <div className="mx-auto max-w-7xl px-6 py-20 md:py-28">
-        <h2 className="font-rozha text-4xl text-maroon md:text-5xl">Learn from your gurus</h2>
-        <div className="mt-12 grid gap-12 md:grid-cols-2">
-          {list.map((t) => (
-            <article key={t.name} className="flex gap-6">
-              <PhotoSlot style="classical" src={mediaUrl(t.photo)} alt={`Portrait of ${t.name}`} teacher className="arch aspect-[3/4] w-28 shrink-0 sm:w-36" />
-              <div>
-                <h3 className="font-rozha text-2xl text-maroon">{t.name}</h3>
-                <p className="italic text-ink/70">{t.role}</p>
-                <p className="mt-3 max-w-[48ch] leading-relaxed">{t.bio}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Voices({ d }: { d: SiteData }) {
   const list = d.testimonials.filter((t) => t.style === "classical");
   return (
@@ -365,24 +282,43 @@ function Fees({ d }: { d: SiteData }) {
           <h2 className="font-rozha text-4xl text-maroon md:text-5xl">Fees</h2>
           <p className="mt-5 max-w-[42ch] text-lg leading-relaxed">{fees.trialNote}</p>
           <p className="mt-3 max-w-[42ch] text-ink/75">
-            Pay monthly by UPI, card or netbanking. Sibling discounts are available, just ask.
+            Home classes cost more because Geeta travels to you. Sibling discounts are available, just ask. Pay monthly by
+            UPI, card or netbanking.
           </p>
         </div>
         <div className="border-2 border-gold bg-white/70 p-6 sm:p-8">
-          <dl className="divide-y divide-ink/15">
-            {progs(d).map((p) => (
-              <div key={p.id} className="flex items-baseline justify-between gap-4 py-4">
-                <dt className="font-rozha text-2xl text-maroon">{p.name}</dt>
-                <dd className="text-lg">
-                  {rupees(p.monthlyFee)} <span className="text-ink/60">a month</span>
-                </dd>
-              </div>
-            ))}
-            <div className="flex items-baseline justify-between gap-4 py-4">
-              <dt className="text-lg">Admission, one time</dt>
-              <dd className="text-lg">{rupees(d.academy.admissionFee)}</dd>
-            </div>
-          </dl>
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">Monthly fees, online and at home</caption>
+            <thead>
+              <tr className="border-b border-ink/15 text-sm text-ink/70">
+                <th scope="col" className="pb-3 font-medium">
+                  <span className="sr-only">Class</span>
+                </th>
+                <th scope="col" className="pb-3 text-right font-medium">Online</th>
+                <th scope="col" className="pb-3 text-right font-medium">At home</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink/15">
+              {progs(d).map((p) => (
+                <tr key={p.id}>
+                  <th scope="row" className="py-4 font-rozha text-2xl font-normal text-maroon">
+                    {p.name}
+                  </th>
+                  <td className="py-4 text-right text-lg">{rupees(p.monthlyFee)}</td>
+                  <td className="py-4 text-right text-lg">{p.homeFee != null ? rupees(p.homeFee) : "Online only"}</td>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row" className="py-4 text-lg font-normal">
+                  Admission, one time
+                </th>
+                <td colSpan={2} className="py-4 text-right text-lg">
+                  {rupees(d.academy.admissionFee)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-1 text-sm text-ink/60">Fees are per month.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <EnquiryButton
               style="classical"
@@ -410,7 +346,7 @@ function Closing({ d }: { d: SiteData }) {
       <div className="temple-band temple-band--down" aria-hidden="true" />
       <div className="mx-auto grid max-w-7xl gap-12 px-6 py-20 md:grid-cols-[1.3fr_1fr] md:py-24">
         <div>
-          <h2 className="font-rozha text-4xl leading-tight text-gold md:text-6xl">Come for one class. Watch, try, decide.</h2>
+          <h2 className="font-rozha text-4xl leading-tight text-gold md:text-6xl">Take one class with Geeta. Then decide.</h2>
           <div className="mt-8 flex flex-wrap gap-3">
             <EnquiryButton
               style="classical"
@@ -429,7 +365,8 @@ function Closing({ d }: { d: SiteData }) {
           </div>
         </div>
         <address className="space-y-4 not-italic text-lg text-silk/85">
-          <p>{d.academy.address}</p>
+          <p>Home classes for children {serviceArea(d.academy)}</p>
+          <p>Video-call classes anywhere</p>
           <p>{d.academy.hours}</p>
           <p>
             <a href={d.academy.phoneHref} className="hover:text-gold">
@@ -437,9 +374,9 @@ function Closing({ d }: { d: SiteData }) {
             </a>
           </p>
           <p>
-            <a href={d.academy.mapUrl} target="_blank" rel="noopener" className="text-gold underline underline-offset-4">
-              Get directions
-            </a>
+            <Link href="/choreography" className="text-gold underline underline-offset-4">
+              Choreography for weddings and events
+            </Link>
           </p>
         </address>
       </div>
@@ -457,6 +394,9 @@ function Footer({ d }: { d: SiteData }) {
         <p className="flex gap-5">
           <Link href="/freestyle" className="hover:text-gold">
             Freestyle classes
+          </Link>
+          <Link href="/choreography" className="hover:text-gold">
+            Choreography
           </Link>
           <a href={d.academy.instagram} target="_blank" rel="noopener" className="hover:text-gold">
             Instagram

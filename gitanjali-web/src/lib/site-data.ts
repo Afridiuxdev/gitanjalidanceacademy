@@ -1,8 +1,7 @@
 import { cacheLife } from "next/cache";
 import * as fallback from "@/content/site";
-import type { Batch, Faq, Program, Style, Testimonial } from "@/content/site";
+import type { Faq, Program, Style, Testimonial } from "@/content/site";
 
-export type TeacherItem = { name: string; role: string; bio: string; photo?: string; style: Style };
 export type EventItem = { name: string; when: string; detail: string; style: Style | "both" };
 export type GalleryItem = { image: string; caption?: string; style: Style | "both" };
 export type Stat = { value: string; label: string };
@@ -10,8 +9,6 @@ export type Stat = { value: string; label: string };
 export type SiteData = {
   academy: typeof fallback.academy & { admissionFee: number };
   programs: Program[];
-  batches: Batch[];
-  teachers: TeacherItem[];
   testimonials: Testimonial[];
   faqs: Faq[];
   events: EventItem[];
@@ -26,11 +23,9 @@ export type SiteData = {
 const staticData: SiteData = {
   academy: { ...fallback.academy, admissionFee: fallback.fees.admission },
   programs: fallback.programs,
-  batches: fallback.batches,
-  teachers: fallback.teachers,
   testimonials: fallback.testimonials,
   faqs: fallback.faqs,
-  events: fallback.freestyleEvents.map((e) => ({ ...e, style: "freestyle" as const })),
+  events: [],
   gallery: [],
   stats: fallback.stats,
   offer: { active: false, text: "" },
@@ -54,16 +49,16 @@ function fromApi(j: any): SiteData {
       phoneHref: `tel:+${phoneDisplay.replace(/\D/g, "")}`,
       whatsappNumber: str(s.whatsappNumber, fallback.academy.whatsappNumber),
       email: str(s.email, fallback.academy.email),
-      address: str(s.address, fallback.academy.address),
-      mapUrl: str(s.mapUrl, fallback.academy.mapUrl),
+      city: str(s.city, fallback.academy.city),
+      homeAreas: typeof s.homeAreas === "string"
+        ? s.homeAreas.split(/[,\n]/).map((a: string) => a.trim()).filter(Boolean)
+        : fallback.academy.homeAreas,
       hours: str(s.hours, fallback.academy.hours),
       instagram: str(s.instagram, fallback.academy.instagram),
       youtube: str(s.youtube, fallback.academy.youtube),
       admissionFee: typeof s.admissionFee === "number" ? s.admissionFee : fallback.fees.admission,
     },
-    programs: (j.programs ?? []).map((p: any) => ({ ...p, levels: p.levels ?? [] })),
-    batches: j.batches ?? [],
-    teachers: (c.teacher ?? []).map((i) => ({ ...i.data, style: only(i.style) })),
+    programs: (j.programs ?? []).map((p: any) => ({ ...p, levels: p.levels ?? [], homeFee: p.homeFee ?? null })),
     testimonials: (c.testimonial ?? []).map((i) => ({ ...i.data, style: only(i.style) })),
     faqs: (c.faq ?? []).map((i) => ({ ...i.data, style: i.style })),
     events: (c.event ?? []).map((i) => ({ ...i.data, style: i.style })),

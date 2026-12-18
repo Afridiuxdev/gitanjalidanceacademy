@@ -26,7 +26,7 @@ export function GeetaProfile({ style }: { style: Style }) {
           <p className="mt-4 max-w-[42ch] text-xl leading-relaxed">
             A talented dancer with an independent spirit, Geeta moved from Thrissur,
             Kerala, to Chennai to pursue her dream of a life in dance. There, she
-            earned a degree in Bharatanatyam from the University of Madras.
+            earned both a BA and an MA in Bharatanatyam from the University of Madras.
           </p>
           <a
             href="https://www.instagram.com/gitanjaliofficial_/"

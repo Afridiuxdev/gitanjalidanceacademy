@@ -129,7 +129,10 @@ export default function DashboardPage() {
                         {l.name}
                       </Link>
                       <p className="truncate text-sm text-zinc-600">
-                        {l.intent === "ADMISSION" ? "Wants to enrol" : "Free trial"}, {l.programName ?? "no class chosen"},{" "}
+                        {l.intent === "CHOREOGRAPHY"
+                          ? "Choreography enquiry"
+                          : `${l.intent === "ADMISSION" ? "Wants to enrol" : "Free trial"}, ${l.programName ?? "no class chosen"}`}
+                        ,{" "}
                         {fmtDateTime(l.createdAt)}
                       </p>
                     </div>

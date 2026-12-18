@@ -7,8 +7,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.common.Style;
+import com.gitanjali.api.program.Program;
 import com.gitanjali.api.program.ProgramRepository;
+import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,13 +26,23 @@ class LeadServiceTest {
 
     @BeforeEach
     void setUp() {
-        when(programs.existsById("kathak")).thenReturn(true);
+        Program kathak = new Program();
+        kathak.setId("kathak");
+        kathak.setName("Kathak");
+        kathak.setMonthlyFee(2000);
+        kathak.setHomeFee(3000);
+        Program zumba = new Program();
+        zumba.setId("zumba");
+        zumba.setName("Zumba");
+        zumba.setMonthlyFee(1200);
+        when(programs.findById("kathak")).thenReturn(Optional.of(kathak));
+        when(programs.findById("zumba")).thenReturn(Optional.of(zumba));
         when(leads.save(any(Lead.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
     static CreateLeadRequest req(String phone, String intent) {
         return new CreateLeadRequest("Asha", phone, "Child (under 13)", "kathak", "Tue, Thu", intent,
-                "classical", null, "/classical", "instagram", null, null, null);
+                "classical", null, "/classical", "instagram", null, null, null, "home");
     }
 
     @ParameterizedTest
@@ -58,6 +71,7 @@ class LeadServiceTest {
         assertThat(l.getStatus()).isEqualTo(LeadStatus.NEW);
         assertThat(l.getUtmSource()).isEqualTo("instagram");
         assertThat(l.getSource()).isEqualTo("website");
+        assertThat(l.getMode()).isEqualTo(ClassMode.HOME);
     }
 
     @Test
@@ -76,7 +90,48 @@ class LeadServiceTest {
     @Test
     void rejectsUnknownProgram() {
         var bad = new CreateLeadRequest("Asha", "9876543210", "Adult (18+)", "salsa", null, "trial",
-                "freestyle", null, null, null, null, null, null);
+                "freestyle", null, null, null, null, null, null, "online");
         assertThatThrownBy(() -> service.submit(bad)).hasMessageContaining("Unknown class");
+    }
+
+    @Test
+    void homeClassesAreForChildrenOnly() {
+        var adult = new CreateLeadRequest("Ravi", "9876543210", "Adult (18+)", "kathak", null, "trial",
+                "classical", null, null, null, null, null, null, "home");
+        assertThatThrownBy(() -> service.submit(adult)).hasMessageContaining("Home classes are for children");
+    }
+
+    @Test
+    void onlineOnlyClassCannotBeTakenAtHome() {
+        var kid = new CreateLeadRequest("Asha", "9876543210", "Child (under 13)", "zumba", null, "trial",
+                "freestyle", null, null, null, null, null, null, "home");
+        assertThatThrownBy(() -> service.submit(kid)).hasMessageContaining("online only");
+    }
+
+    @Test
+    void choreographyNeedsNoStyleAndKeepsEventDetails() {
+        when(leads.findFirstByPhoneAndCreatedAtAfterOrderByCreatedAtDesc(eq("9876543210"), any())).thenReturn(Optional.empty());
+        var req = new CreateLeadRequest("Meera", "9876543210", "Wedding", null, null, "choreography", null,
+                null, "/choreography", null, null, null, null, null, "Wedding / sangeet", "2027-02-14", "10 to 20",
+                "Adyar, Chennai");
+
+        Lead l = service.submit(req).lead();
+
+        assertThat(l.getIntent()).isEqualTo(LeadIntent.CHOREOGRAPHY);
+        assertThat(l.getStyle()).isNull();
+        assertThat(l.getMode()).isNull();
+        assertThat(l.getEventDate()).isEqualTo(LocalDate.of(2027, 2, 14));
+        assertThat(l.getEventPlace()).isEqualTo("Adyar, Chennai");
+    }
+
+    @Test
+    void choreographyEnquiryDoesNotMergeIntoClassLead() {
+        Lead classLead = new Lead();
+        classLead.setIntent(LeadIntent.TRIAL);
+        when(leads.findFirstByPhoneAndCreatedAtAfterOrderByCreatedAtDesc(eq("9876543210"), any())).thenReturn(Optional.of(classLead));
+        var req = new CreateLeadRequest("Meera", "9876543210", "School", null, null, "choreography", null,
+                null, null, null, null, null, null, null, "School", null, null, null);
+
+        assertThat(service.submit(req).created()).isTrue();
     }
 }

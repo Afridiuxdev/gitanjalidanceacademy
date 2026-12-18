@@ -1,5 +1,6 @@
 package com.gitanjali.api.program;
 
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.common.Style;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,6 +44,10 @@ public class Program {
     @Column(name = "monthly_fee", nullable = false)
     private int monthlyFee;
 
+    /** Monthly fee when Geeta teaches at the student's home. NULL: this class is online only. */
+    @Column(name = "home_fee")
+    private Integer homeFee;
+
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
@@ -77,6 +82,14 @@ public class Program {
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public int getMonthlyFee() { return monthlyFee; }
     public void setMonthlyFee(int monthlyFee) { this.monthlyFee = monthlyFee; }
+    public Integer getHomeFee() { return homeFee; }
+    public void setHomeFee(Integer homeFee) { this.homeFee = homeFee; }
+
+    /** The standard monthly fee for this class taught at home or online (monthlyFee is the online fee). */
+    public int feeFor(ClassMode mode) {
+        return mode == ClassMode.HOME && homeFee != null ? homeFee : monthlyFee;
+    }
+
     public int getSortOrder() { return sortOrder; }
     public void setSortOrder(int sortOrder) { this.sortOrder = sortOrder; }
     public boolean isActive() { return active; }

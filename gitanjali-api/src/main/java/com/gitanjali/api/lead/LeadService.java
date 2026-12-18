@@ -1,9 +1,13 @@
 package com.gitanjali.api.lead;
 
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.common.Style;
+import com.gitanjali.api.program.Program;
 import com.gitanjali.api.program.ProgramRepository;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,13 +41,33 @@ public class LeadService {
     public Result submit(CreateLeadRequest req) {
         String phone = normalisePhone(req.phone());
         LeadIntent intent = parse(LeadIntent.class, req.intent(), "intent");
-        Style style = parse(Style.class, req.style(), "style");
-        String programId = blankToNull(req.programId());
-        if (programId != null && !programs.existsById(programId)) {
-            throw new IllegalArgumentException("Unknown class: " + programId);
+        boolean choreography = intent == LeadIntent.CHOREOGRAPHY;
+        Style style = blankToNull(req.style()) == null ? null : parse(Style.class, req.style(), "style");
+        if (style == null && !choreography) throw new IllegalArgumentException("Invalid style: " + req.style());
+        String programId = choreography ? null : blankToNull(req.programId());
+        Program program = programId == null ? null : programs.findById(programId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown class: " + programId));
+        ClassMode mode = choreography ? null : ClassMode.parse(req.mode());
+        if (mode == ClassMode.HOME) {
+            if (!req.ageGroup().trim().toLowerCase(Locale.ROOT).startsWith("child")) {
+                throw new IllegalArgumentException("Home classes are for children. Teens and adults learn on video call.");
+            }
+            if (program != null && program.getHomeFee() == null) {
+                throw new IllegalArgumentException(program.getName() + " is taught online only.");
+            }
+        }
+        LocalDate eventDate = null;
+        if (choreography && blankToNull(req.eventDate()) != null) {
+            try {
+                eventDate = LocalDate.parse(req.eventDate().trim());
+            } catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("Enter the event date as a date.");
+            }
         }
 
-        var existing = leads.findFirstByPhoneAndCreatedAtAfterOrderByCreatedAtDesc(phone, Instant.now().minus(dedupeWindow));
+        // A choreography enquiry and a class enquiry from the same phone stay separate leads.
+        var existing = leads.findFirstByPhoneAndCreatedAtAfterOrderByCreatedAtDesc(phone, Instant.now().minus(dedupeWindow))
+                .filter(l -> (l.getIntent() == LeadIntent.CHOREOGRAPHY) == choreography);
         Lead lead = existing.orElseGet(Lead::new);
         boolean created = existing.isEmpty();
 
@@ -54,7 +78,14 @@ public class LeadService {
         if (blankToNull(req.batch()) != null) lead.setBatchPref(req.batch().trim());
         // Never downgrade: someone who asked to enrol and then also asks for a trial stays ADMISSION.
         if (created || intent == LeadIntent.ADMISSION) lead.setIntent(intent);
-        lead.setStyle(style);
+        if (style != null || created) lead.setStyle(style);
+        if (mode != null) lead.setMode(mode);
+        if (choreography) {
+            lead.setEventType(blankToNull(req.eventType()));
+            lead.setEventDate(eventDate);
+            lead.setGroupSize(blankToNull(req.groupSize()));
+            lead.setEventPlace(blankToNull(req.eventPlace()));
+        }
         if (created) {
             lead.setSource(blankToDefault(req.source(), "website"));
             lead.setPage(blankToNull(req.page()));

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.gitanjali.api.batch.Batch;
 import com.gitanjali.api.batch.BatchRepository;
 import com.gitanjali.api.common.AppClock;
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.common.NotFoundException;
 import com.gitanjali.api.common.Style;
 import com.gitanjali.api.fee.FeeService;
@@ -37,12 +38,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminLeadController {
 
     public record LeadView(Long id, String name, String phone, String ageGroup, String programId, String programName,
-                           String batchPref, LeadIntent intent, Style style, LeadStatus status, String source,
+                           String batchPref, LeadIntent intent, Style style, ClassMode mode, String eventType,
+                           LocalDate eventDate, String groupSize, String eventPlace, LeadStatus status, String source,
                            String page, String utmSource, String utmMedium, String utmCampaign, LocalDate followUpOn,
                            String notes, int submitCount, Integer paidAmount, Instant paidAt,
                            Instant createdAt, Instant updatedAt) {}
 
-    public record ConvertRequest(Long batchId, LocalDate joinedOn, Integer monthlyFee, String guardianName) {}
+    public record ConvertRequest(Long batchId, LocalDate joinedOn, Integer monthlyFee, String guardianName, String mode) {}
 
     private final LeadRepository leads;
     private final ProgramRepository programs;
@@ -68,7 +70,8 @@ public class AdminLeadController {
     public static LeadView view(Lead l, Map<String, String> names) {
         return new LeadView(l.getId(), l.getName(), l.getPhone(), l.getAgeGroup(), l.getProgramId(),
                 l.getProgramId() == null ? null : names.getOrDefault(l.getProgramId(), l.getProgramId()),
-                l.getBatchPref(), l.getIntent(), l.getStyle(), l.getStatus(), l.getSource(), l.getPage(),
+                l.getBatchPref(), l.getIntent(), l.getStyle(), l.getMode(), l.getEventType(), l.getEventDate(),
+                l.getGroupSize(), l.getEventPlace(), l.getStatus(), l.getSource(), l.getPage(),
                 l.getUtmSource(), l.getUtmMedium(), l.getUtmCampaign(), l.getFollowUpOn(), l.getNotes(),
                 l.getSubmitCount(), l.getPaidAmount(), l.getPaidAt(), l.getCreatedAt(), l.getUpdatedAt());
     }
@@ -76,12 +79,13 @@ public class AdminLeadController {
     @GetMapping
     public Map<String, Object> list(@RequestParam(required = false) LeadStatus status,
                                     @RequestParam(required = false) String style,
+                                    @RequestParam(required = false) LeadIntent intent,
                                     @RequestParam(required = false) String q,
                                     @RequestParam(defaultValue = "0") int page,
                                     @RequestParam(defaultValue = "25") int size) {
         Style st = style == null || style.isBlank() ? null : Style.valueOf(style.toUpperCase(Locale.ROOT));
         String query = q == null || q.isBlank() ? null : q.trim();
-        Page<Lead> p = leads.search(status, st, query, PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100)));
+        Page<Lead> p = leads.search(status, st, intent, query, PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100)));
         var names = programNames();
         return Map.of("items", p.getContent().stream().map(l -> view(l, names)).toList(),
                 "total", p.getTotalElements(), "page", p.getNumber(), "size", p.getSize());
@@ -110,6 +114,7 @@ public class AdminLeadController {
             l.setProgramId(pid.isBlank() ? null : pid);
         }
         if (body.has("batchPref")) l.setBatchPref(body.get("batchPref").asText(null));
+        if (body.has("mode")) l.setMode(ClassMode.parse(body.get("mode").asText("")));
         return view(leads.save(l), programNames());
     }
 
@@ -118,6 +123,9 @@ public class AdminLeadController {
     @Transactional
     public Map<String, Object> convert(@PathVariable Long id, @RequestBody ConvertRequest req) {
         Lead l = find(id);
+        if (l.getIntent() == LeadIntent.CHOREOGRAPHY) {
+            throw new IllegalArgumentException("Choreography enquiries are not class students. Mark the lead enrolled instead.");
+        }
         if (l.getProgramId() == null) throw new IllegalArgumentException("Pick the class for this lead first.");
         Student s = new Student();
         s.setName(l.getName());
@@ -125,6 +133,8 @@ public class AdminLeadController {
         s.setAgeGroup(l.getAgeGroup());
         s.setGuardianName(blank(req.guardianName()) ? null : req.guardianName().trim());
         s.setProgramId(l.getProgramId());
+        ClassMode mode = ClassMode.parse(req.mode());
+        s.setMode(mode != null ? mode : (l.getMode() != null ? l.getMode() : ClassMode.ONLINE));
         if (req.batchId() != null) {
             Batch b = batches.findById(req.batchId()).orElseThrow(() -> new NotFoundException("Batch"));
             if (!b.getProgramId().equals(l.getProgramId())) {

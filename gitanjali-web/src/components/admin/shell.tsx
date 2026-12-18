@@ -20,7 +20,6 @@ const groups: { title?: string; items: { href: string; label: string; icon: stri
     title: "Website",
     items: [
       { href: "/admin/content/programs", label: "Classes", icon: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" },
-      { href: "/admin/content/teacher", label: "Teachers", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" },
       { href: "/admin/content/testimonial", label: "Reviews", icon: "M7 8h10M7 12h6M4 4h16v12H8l-4 4z" },
       { href: "/admin/content/faq", label: "FAQs", icon: "M9 9a3 3 0 116 0c0 2-3 2-3 4M12 17h.01M12 21a9 9 0 100-18 9 9 0 000 18z" },
       { href: "/admin/content/event", label: "Events", icon: "M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" },

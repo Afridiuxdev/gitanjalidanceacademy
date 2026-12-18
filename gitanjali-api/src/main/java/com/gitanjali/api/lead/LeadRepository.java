@@ -17,9 +17,10 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
             select l from Lead l
             where (:status is null or l.status = :status)
               and (:style is null or l.style = :style)
+              and (:intent is null or l.intent = :intent)
               and (:q is null or lower(l.name) like lower(concat('%', :q, '%')) or l.phone like concat('%', :q, '%'))
             order by l.createdAt desc
             """)
-    Page<Lead> search(@Param("status") LeadStatus status, @Param("style") Style style,
+    Page<Lead> search(@Param("status") LeadStatus status, @Param("style") Style style, @Param("intent") LeadIntent intent,
                       @Param("q") String q, Pageable pageable);
 }

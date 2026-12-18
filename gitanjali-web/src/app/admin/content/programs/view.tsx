@@ -14,10 +14,11 @@ type Form = {
   levels: string;
   imageUrl: string;
   monthlyFee: string;
+  homeFee: string;
   sortOrder: string;
   active: boolean;
 };
-const blank: Form = { name: "", style: "CLASSICAL", summary: "", ages: "", levels: "", imageUrl: "", monthlyFee: "", sortOrder: "0", active: true };
+const blank: Form = { name: "", style: "CLASSICAL", summary: "", ages: "", levels: "", imageUrl: "", monthlyFee: "", homeFee: "", sortOrder: "0", active: true };
 
 export default function ProgramsPage() {
   const { data, error, loading, reload } = useApi<ProgramAdmin[]>("/api/admin/programs");
@@ -39,6 +40,7 @@ export default function ProgramsPage() {
             levels: p.levels.join("\n"),
             imageUrl: p.imageUrl ?? "",
             monthlyFee: String(p.monthlyFee),
+            homeFee: p.homeFee != null ? String(p.homeFee) : "",
             sortOrder: String(p.sortOrder),
             active: p.active,
           },
@@ -54,6 +56,7 @@ export default function ProgramsPage() {
       ...f,
       levels: f.levels.split("\n").map((l) => l.trim()).filter(Boolean),
       monthlyFee: Number(f.monthlyFee),
+      homeFee: f.homeFee ? Number(f.homeFee) : null,
       sortOrder: Number(f.sortOrder),
     };
     try {
@@ -102,7 +105,10 @@ export default function ProgramsPage() {
                     </span>
                   </span>
                   <span className="flex items-center gap-3">
-                    <span className="text-sm tabular-nums">{rupee(p.monthlyFee)}/mo</span>
+                    <span className="text-sm tabular-nums">
+                      {rupee(p.monthlyFee)} online
+                      {p.homeFee != null && <span className="block text-zinc-500">{rupee(p.homeFee)} at home</span>}
+                    </span>
                     {!p.active && <Badge tone="bg-zinc-200 text-zinc-700">Hidden</Badge>}
                   </span>
                 </button>
@@ -127,8 +133,11 @@ export default function ProgramsPage() {
             <Field label="Ages" hint='e.g. "Ages 5 and up"'>
               <input required value={f.ages} onChange={(e) => setF({ ...f, ages: e.target.value })} className={inputCls} />
             </Field>
-            <Field label="Monthly fee (₹)">
+            <Field label="Online fee a month (₹)">
               <input required type="number" min={0} value={f.monthlyFee} onChange={(e) => setF({ ...f, monthlyFee: e.target.value })} className={inputCls} />
+            </Field>
+            <Field label="Home fee a month (₹)" hint="Leave empty if this class is online only">
+              <input type="number" min={0} value={f.homeFee} onChange={(e) => setF({ ...f, homeFee: e.target.value })} className={inputCls} />
             </Field>
           </div>
           <Field label="Description">

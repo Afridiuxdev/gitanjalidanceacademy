@@ -10,8 +10,8 @@ type Settings = {
   phoneDisplay: string;
   whatsappNumber: string;
   email: string;
-  address: string;
-  mapUrl: string;
+  city: string;
+  homeAreas: string;
   hours: string;
   instagram: string;
   youtube: string;
@@ -28,9 +28,13 @@ const text: { key: keyof Settings; label: string; hint?: string }[] = [
   { key: "phoneDisplay", label: "Phone number (as shown)", hint: "e.g. +91 98765 43210" },
   { key: "whatsappNumber", label: "WhatsApp number", hint: "Digits only with country code, e.g. 919876543210" },
   { key: "email", label: "Email" },
-  { key: "hours", label: "Opening hours" },
-  { key: "address", label: "Address" },
-  { key: "mapUrl", label: "Google Maps link" },
+  { key: "hours", label: "Class hours", hint: "e.g. Mon to Sat, 7 am to 9 pm" },
+  { key: "city", label: "City", hint: "Shown on the website as where home classes happen" },
+  {
+    key: "homeAreas",
+    label: "Areas for home classes",
+    hint: "Separate with commas, e.g. Adyar, Besant Nagar, Velachery. Leave empty to say \"across Chennai\".",
+  },
   { key: "instagram", label: "Instagram link" },
   { key: "youtube", label: "YouTube link" },
 ];

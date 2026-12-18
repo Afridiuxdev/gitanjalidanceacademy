@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { rupees, whatsappLink, type Batch, type Program, type Style } from "@/content/site";
+import { preferredTimes, rupees, whatsappLink, type ClassMode, type Program, type Style } from "@/content/site";
 
 type Intent = "trial" | "admission";
-type OpenOptions = { style: Style; programId?: string; intent?: Intent };
+type OpenOptions = { style: Style; programId?: string; intent?: Intent; mode?: ClassMode };
+
+const CHILD = "Child (under 13)";
 
 const EnquiryContext = createContext<((o: OpenOptions) => void) | null>(null);
 
@@ -93,7 +95,8 @@ const theme = {
     label: "text-sm font-medium text-ink/80",
     field:
       "w-full border-0 border-b-2 border-ink/25 bg-transparent px-0 py-2 text-lg focus:border-maroon focus:outline-none focus:ring-0",
-    choice: "border-2 border-ink/20 has-[:checked]:border-maroon has-[:checked]:bg-maroon has-[:checked]:text-silk",
+    choice:
+      "border-2 border-ink/20 has-[:checked]:border-maroon has-[:checked]:bg-maroon has-[:checked]:text-silk has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-45",
     submit: "bg-maroon text-silk hover:bg-maroon-deep",
     close: "text-ink/70 hover:text-maroon",
     note: "text-ink/70",
@@ -106,7 +109,8 @@ const theme = {
     label: "text-sm font-semibold text-chalk/80",
     field:
       "w-full rounded-none border-2 border-chalk/25 bg-void px-3 py-2.5 text-lg text-chalk focus:border-cyan focus:outline-none",
-    choice: "border-2 border-chalk/25 has-[:checked]:border-magenta has-[:checked]:bg-magenta has-[:checked]:text-void",
+    choice:
+      "border-2 border-chalk/25 has-[:checked]:border-magenta has-[:checked]:bg-magenta has-[:checked]:text-void has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-45",
     submit: "bg-magenta text-void hover:bg-cyan",
     close: "text-chalk/70 hover:text-cyan",
     note: "text-chalk/70",
@@ -129,7 +133,6 @@ type Status =
 export function EnquiryProvider({
   children,
   programs,
-  batches,
   whatsappNumber,
   academyName = "Gitanjali Dance Academy",
   admissionFee = 0,
@@ -137,7 +140,6 @@ export function EnquiryProvider({
 }: {
   children: ReactNode;
   programs: Program[];
-  batches: Batch[];
   whatsappNumber: string;
   academyName?: string;
   admissionFee?: number;
@@ -147,6 +149,8 @@ export function EnquiryProvider({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [opts, setOpts] = useState<OpenOptions>({ style: "classical" });
   const [programId, setProgramId] = useState<string>("");
+  const [ageGroup, setAgeGroup] = useState<string>("");
+  const [modeChoice, setModeChoice] = useState<ClassMode>("online");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [formKey, setFormKey] = useState(0);
   const uid = useId();
@@ -160,6 +164,8 @@ export function EnquiryProvider({
   const open = useCallback((o: OpenOptions) => {
     setOpts(o);
     setProgramId(o.programId ?? "");
+    setAgeGroup("");
+    setModeChoice(o.mode ?? "online");
     setStatus({ kind: "idle" });
     setFormKey((k) => k + 1);
     dialogRef.current?.showModal();
@@ -172,9 +178,17 @@ export function EnquiryProvider({
     ...programs.filter((p) => p.style === opts.style),
     ...programs.filter((p) => p.style !== opts.style),
   ];
-  const batchOptions = batches.filter((b) => b.programId === programId);
+  const program = programs.find((p) => p.id === programId);
+  // Geeta visits homes for children only, and only for classes that have a home fee.
+  const homeBlocked =
+    ageGroup && ageGroup !== CHILD
+      ? "Home classes are for children. Teens and adults learn live on video call."
+      : program && program.homeFee == null
+        ? `${program.name} is taught on video call only.`
+        : null;
+  const mode: ClassMode = homeBlocked ? "online" : modeChoice;
   const payOnline = Boolean(API_URL) && paymentsEnabled && opts.intent === "admission";
-  const firstMonth = programs.find((p) => p.id === programId)?.monthlyFee ?? 0;
+  const firstMonth = program ? (mode === "home" ? (program.homeFee ?? program.monthlyFee) : program.monthlyFee) : 0;
   const payNow = admissionFee + firstMonth;
 
   /**
@@ -234,7 +248,10 @@ export function EnquiryProvider({
       phone: String(fd.get("phone") ?? "").replace(/\D/g, "").slice(-10),
       ageGroup: String(fd.get("ageGroup") ?? ""),
       programId: String(fd.get("programId") ?? ""),
-      batch: String(fd.get("batch") ?? ""),
+      mode,
+      batch: [String(fd.get("batch") ?? ""), mode === "home" ? `home in ${String(fd.get("area") ?? "").trim() || "Chennai"}` : ""]
+        .filter(Boolean)
+        .join(", "),
       intent: String(fd.get("intent") ?? "trial") as Intent,
       style: opts.style,
       source: "website",
@@ -245,7 +262,8 @@ export function EnquiryProvider({
     const message =
       `Hi, I'd like to ${lead.intent === "trial" ? "book a free trial class" : "enrol"} at Gitanjali.\n` +
       `Name: ${lead.name}\nPhone: ${lead.phone}\nFor: ${lead.ageGroup}\n` +
-      `Class: ${programName(lead.programId)}${lead.batch ? `\nBatch: ${lead.batch}` : ""}`;
+      `Class: ${programName(lead.programId)} (${mode === "home" ? "at home" : "online"})` +
+      (lead.batch ? `\nPreferred: ${lead.batch}` : "");
     const waUrl = whatsappLink(message, whatsappNumber);
 
     // No backend yet (Phase 1): hand the enquiry to WhatsApp so it still reaches the academy.
@@ -324,8 +342,8 @@ export function EnquiryProvider({
           {status.kind === "paid" ? (
             <div className="mt-6 space-y-4" role="status">
               <p className="text-lg">
-                Payment of {rupees(status.amount)} received. Welcome to {academyName}! We will call you within one working day to
-                confirm your batch and first class.
+                Payment of {rupees(status.amount)} received. Welcome to {academyName}! Geeta will call you within one working
+                day to fix your class time.
               </p>
               <p className={`text-sm ${t.note}`}>Payment reference: {status.paymentId}. Razorpay has also sent you a receipt.</p>
               <button type="button" onClick={close} className={`w-full px-6 py-3.5 text-lg font-semibold ${t.submit}`}>
@@ -352,7 +370,7 @@ export function EnquiryProvider({
             <div className="mt-6 space-y-4" role="status">
               <p className="text-lg">Your details are saved, but the payment was not completed.</p>
               <p className={t.note}>
-                Pay now to confirm your seat, or close this and we will call you to help with admission.
+                Pay now to confirm your place, or close this and Geeta will call you to help with admission.
               </p>
               <button
                 type="button"
@@ -374,11 +392,11 @@ export function EnquiryProvider({
             <div className="mt-6 space-y-4" role="status">
               {status.via === "api" ? (
                 <p className="text-lg">
-                  Request received. We will call you within one working day to confirm your {styleLabel} class.
+                  Request received. Geeta will call you within one working day to fix a time for your {styleLabel} class.
                 </p>
               ) : (
                 <p className="text-lg">
-                  WhatsApp has opened with your details filled in. Press send there and we will confirm your class.
+                  WhatsApp has opened with your details filled in. Press send there and Geeta will reply to fix a time.
                 </p>
               )}
               <button type="button" onClick={close} className={`w-full px-6 py-3.5 text-lg font-semibold ${t.submit}`}>
@@ -451,35 +469,71 @@ export function EnquiryProvider({
                 </label>
                 <label className="block">
                   <span className={t.label}>Who is it for</span>
-                  <select name="ageGroup" required defaultValue="" className={t.field}>
+                  <select
+                    name="ageGroup"
+                    required
+                    value={ageGroup}
+                    onChange={(e) => setAgeGroup(e.target.value)}
+                    className={t.field}
+                  >
                     <option value="" disabled>
                       Choose one
                     </option>
-                    <option className="text-black">Child (under 13)</option>
+                    <option className="text-black">{CHILD}</option>
                     <option className="text-black">Teen (13 to 17)</option>
                     <option className="text-black">Adult (18+)</option>
                   </select>
                 </label>
               </div>
 
-              {batchOptions.length > 0 && (
-                <label className="block">
-                  <span className={t.label}>Preferred batch</span>
+              <fieldset>
+                <legend className={`mb-2 ${t.label}`}>Where</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      ["home", "At home", "Chennai, children"],
+                      ["online", "Video call", "Any age, anywhere"],
+                    ] as const
+                  ).map(([value, label, hint]) => (
+                    <label key={value} className={`cursor-pointer px-3 py-2 text-center ${t.choice}`}>
+                      <input
+                        type="radio"
+                        name="mode"
+                        value={value}
+                        checked={mode === value}
+                        disabled={value === "home" && Boolean(homeBlocked)}
+                        onChange={() => setModeChoice(value)}
+                        className="sr-only"
+                      />
+                      <span className="block font-medium">{label}</span>
+                      <span className="block text-sm opacity-80">{hint}</span>
+                    </label>
+                  ))}
+                </div>
+                {homeBlocked && <p className={`mt-2 text-sm ${t.note}`}>{homeBlocked}</p>}
+              </fieldset>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                {mode === "home" && (
+                  <label className="block">
+                    <span className={t.label}>Your area in Chennai</span>
+                    <input name="area" required maxLength={60} placeholder="Velachery" className={t.field} />
+                  </label>
+                )}
+                <label className={mode === "home" ? "block" : "block sm:col-span-2"}>
+                  <span className={t.label}>Best time for classes</span>
                   <select name="batch" defaultValue="" className={t.field}>
                     <option value="" className="text-black">
-                      Not sure yet, help me choose
+                      Flexible
                     </option>
-                    {batchOptions.map((b) => {
-                      const v = `${b.days}, ${b.time} (${b.group})`;
-                      return (
-                        <option key={v} value={v} className="text-black">
-                          {v}
-                        </option>
-                      );
-                    })}
+                    {preferredTimes.map((v) => (
+                      <option key={v} value={v} className="text-black">
+                        {v}
+                      </option>
+                    ))}
                   </select>
                 </label>
-              )}
+              </div>
 
               {payOnline && firstMonth > 0 && (
                 <dl className={`space-y-1 py-3 ${t.bill}`} aria-label="Fees to pay now">
@@ -488,7 +542,7 @@ export function EnquiryProvider({
                     <dd>{rupees(admissionFee)}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt>First month</dt>
+                    <dt>First month, {mode === "home" ? "at home" : "online"}</dt>
                     <dd>{rupees(firstMonth)}</dd>
                   </div>
                   <div className="flex justify-between gap-4 pt-1 text-lg font-semibold">
@@ -542,9 +596,9 @@ export function EnquiryProvider({
               <p className={`text-sm ${t.note}`}>
                 {opts.intent === "admission"
                   ? payOnline
-                    ? "Secure payment by Razorpay: UPI, cards or net banking. We call after payment to confirm your batch."
-                    : "We will call to confirm your batch and share the fee payment link."
-                  : "No payment needed. We will call to confirm the date."}
+                    ? "Secure payment by Razorpay: UPI, cards or net banking. Geeta calls after payment to fix your class time."
+                    : "Geeta will call to fix your class time and share the fee payment link."
+                  : "No payment needed. Geeta will call to fix a date and time."}
               </p>
             </form>
           )}
@@ -559,12 +613,13 @@ export function EnquiryButton({
   style,
   programId,
   intent = "trial",
+  mode,
   className,
   children,
 }: OpenOptions & { className?: string; children: ReactNode }) {
   const open = useEnquiry();
   return (
-    <button type="button" className={className} onClick={() => open({ style, programId, intent })}>
+    <button type="button" className={className} onClick={() => open({ style, programId, intent, mode })}>
       {children}
     </button>
   );

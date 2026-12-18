@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gitanjali.api.common.AppClock;
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.common.ConflictException;
 import com.gitanjali.api.lead.Lead;
 import com.gitanjali.api.payment.Payment;
@@ -55,6 +56,7 @@ class FeeServiceTest {
         kathak.setId("kathak");
         kathak.setName("Kathak");
         kathak.setMonthlyFee(1500);
+        kathak.setHomeFee(2500);
         when(programs.findAll()).thenReturn(List.of(kathak));
         when(programs.findById("kathak")).thenReturn(Optional.of(kathak));
     }
@@ -88,6 +90,17 @@ class FeeServiceTest {
         assertThat(saved).extracting(FeeInvoice::getAmount).containsExactly(1500, 1200);
         assertThat(saved.get(0).getDueOn()).isEqualTo(LocalDate.of(2026, 12, 10));
         assertThat(saved.get(0).getDescription()).isEqualTo("Kathak fee, December 2026");
+    }
+
+    @Test
+    void homeStudentsAreBilledTheHomeFee() {
+        Student home = student(1, StudentStatus.ACTIVE, null, LocalDate.of(2026, 1, 5));
+        home.setMode(ClassMode.HOME);
+        when(students.findAll()).thenReturn(List.of(home, student(2, StudentStatus.ACTIVE, null, LocalDate.of(2026, 1, 5))));
+
+        service.generateMonth(YearMonth.of(2026, 12));
+
+        assertThat(saved).extracting(FeeInvoice::getAmount).containsExactly(2500, 1500);
     }
 
     @Test

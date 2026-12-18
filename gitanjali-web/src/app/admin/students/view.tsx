@@ -4,7 +4,17 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { api, useApi } from "@/lib/admin-api";
-import { FEE_STATUSES, STUDENT_STATUSES, type BatchAdmin, type Paged, type ProgramAdmin, type Student, type StudentStatus } from "@/lib/admin-types";
+import {
+  FEE_STATUSES,
+  MODE_LABEL,
+  STUDENT_STATUSES,
+  type BatchAdmin,
+  type ModeUpper,
+  type Paged,
+  type ProgramAdmin,
+  type Student,
+  type StudentStatus,
+} from "@/lib/admin-types";
 import {
   Badge,
   Button,
@@ -130,7 +140,7 @@ function Students() {
                     </span>
                   </span>
                   <span className="text-sm text-zinc-700">
-                    {s.programName}
+                    {s.programName}, {MODE_LABEL[s.mode].toLowerCase()}
                     <span className="block text-zinc-500">{s.batchLabel ?? "No batch assigned"}</span>
                   </span>
                   <span className="text-sm tabular-nums text-zinc-700">{rupee(s.effectiveFee)}/mo</span>
@@ -165,6 +175,7 @@ const blank = {
   ageGroup: "",
   dateOfBirth: "",
   programId: "",
+  mode: "ONLINE" as ModeUpper,
   batchId: "",
   joinedOn: todayIso(),
   status: "ACTIVE" as StudentStatus,
@@ -226,6 +237,7 @@ function StudentForm({
           ageGroup: student.ageGroup ?? "",
           dateOfBirth: student.dateOfBirth ?? "",
           programId: student.programId,
+          mode: student.mode,
           batchId: student.batchId ? String(student.batchId) : "",
           joinedOn: student.joinedOn,
           status: student.status,
@@ -240,7 +252,8 @@ function StudentForm({
   const set = (k: keyof typeof blank) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [k]: e.target.value, ...(k === "programId" ? { batchId: "" } : {}) }));
 
-  const programFee = programs.find((p) => p.id === f.programId)?.monthlyFee;
+  const program = programs.find((p) => p.id === f.programId);
+  const programFee = program ? (f.mode === "HOME" ? (program.homeFee ?? program.monthlyFee) : program.monthlyFee) : undefined;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -322,6 +335,12 @@ function StudentForm({
                 ))}
               </select>
             </Field>
+            <Field label="Classes">
+              <select value={f.mode} onChange={set("mode")} className={inputCls}>
+                <option value="HOME">At home</option>
+                <option value="ONLINE">Online</option>
+              </select>
+            </Field>
             <Field label="Batch">
               <select value={f.batchId} onChange={set("batchId")} className={inputCls} disabled={!f.programId}>
                 <option value="">No batch yet</option>
@@ -346,7 +365,7 @@ function StudentForm({
                 ))}
               </select>
             </Field>
-            <Field label="Monthly fee override" hint={programFee != null ? `Class fee is ${rupee(programFee)}. Leave empty to use it.` : undefined}>
+            <Field label="Monthly fee override" hint={programFee != null ? `${f.mode === "HOME" ? "Home" : "Online"} fee is ${rupee(programFee)}. Leave empty to use it.` : undefined}>
               <input type="number" min={0} inputMode="numeric" value={f.monthlyFee} onChange={set("monthlyFee")} className={inputCls} />
             </Field>
             <Field label="Age group">

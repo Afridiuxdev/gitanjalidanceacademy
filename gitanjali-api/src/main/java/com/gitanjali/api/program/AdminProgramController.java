@@ -34,7 +34,7 @@ public class AdminProgramController {
     public record ProgramForm(@NotBlank @Size(max = 80) String name, @NotNull Style style,
                               @NotBlank String summary, @NotBlank @Size(max = 60) String ages,
                               List<String> levels, @Size(max = 300) String imageUrl,
-                              @Min(0) int monthlyFee, int sortOrder, boolean active) {}
+                              @Min(0) int monthlyFee, @Min(0) Integer homeFee, int sortOrder, boolean active) {}
 
     private final ProgramRepository programs;
     private final StudentRepository students;
@@ -90,6 +90,7 @@ public class AdminProgramController {
         }
         p.setImageUrl(f.imageUrl() == null || f.imageUrl().isBlank() ? null : f.imageUrl().trim());
         p.setMonthlyFee(f.monthlyFee());
+        p.setHomeFee(f.homeFee());
         p.setSortOrder(f.sortOrder());
         p.setActive(f.active());
         return p;
@@ -105,6 +106,7 @@ public class AdminProgramController {
         m.put("levels", levels(json, p.getLevels()));
         m.put("imageUrl", p.getImageUrl());
         m.put("monthlyFee", p.getMonthlyFee());
+        m.put("homeFee", p.getHomeFee());
         m.put("sortOrder", p.getSortOrder());
         m.put("active", p.isActive());
         return m;

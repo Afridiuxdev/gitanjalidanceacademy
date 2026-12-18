@@ -26,8 +26,12 @@ export function businessJsonLd(d: SiteData, style?: Style) {
     url: siteUrl,
     telephone: d.academy.phoneDisplay.replace(/\s/g, ""),
     email: d.academy.email,
-    address: { "@type": "PostalAddress", streetAddress: d.academy.address, addressCountry: "IN" },
-    hasMap: d.academy.mapUrl,
+    // No studio: a service-area business. Children are taught at home in the city, everyone else online.
+    address: { "@type": "PostalAddress", addressLocality: d.academy.city, addressRegion: "Tamil Nadu", addressCountry: "IN" },
+    areaServed: d.academy.homeAreas.length
+      ? d.academy.homeAreas.map((name) => ({ "@type": "Place", name: `${name}, ${d.academy.city}` }))
+      : { "@type": "City", name: d.academy.city },
+    founder: { "@type": "Person", name: d.academy.teacher, sameAs: sameAs(d) },
     image: image ? new URL(image, siteUrl).toString() : `${siteUrl}/opengraph-image`,
     priceRange: "₹₹",
     currenciesAccepted: "INR",
@@ -46,13 +50,26 @@ export function businessJsonLd(d: SiteData, style?: Style) {
         },
         price: p.monthlyFee,
         priceCurrency: "INR",
-        priceSpecification: {
-          "@type": "UnitPriceSpecification",
-          price: p.monthlyFee,
-          priceCurrency: "INR",
-          unitText: "MONTH",
-        },
+        priceSpecification: [
+          { "@type": "UnitPriceSpecification", name: "Online", price: p.monthlyFee, priceCurrency: "INR", unitText: "MONTH" },
+          ...(p.homeFee != null
+            ? [{ "@type": "UnitPriceSpecification", name: "At home", price: p.homeFee, priceCurrency: "INR", unitText: "MONTH" }]
+            : []),
+        ],
       })),
+      ...(style
+        ? []
+        : [
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Dance choreography for weddings, events, schools and colleges",
+                url: `${siteUrl}/choreography`,
+                provider: { "@id": `${siteUrl}/#academy` },
+              },
+            },
+          ]),
     },
   };
 }

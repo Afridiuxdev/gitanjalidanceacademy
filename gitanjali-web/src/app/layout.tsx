@@ -45,7 +45,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         <EnquiryProvider
           programs={d.programs}
-          batches={d.batches}
           whatsappNumber={d.academy.whatsappNumber}
           academyName={d.academy.name}
           admissionFee={d.academy.admissionFee}

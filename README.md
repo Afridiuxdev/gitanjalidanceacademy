@@ -5,6 +5,17 @@
 | `gitanjali-web/` | Public website (`/`, `/classical`, `/freestyle`) and, from Phase 3, the admin dashboard at `/admin` | Next.js 16, React 19, Tailwind CSS 4 |
 | `gitanjali-api/` | Backend API: leads, students, batches, fees, attendance, CMS, Razorpay | Spring Boot 3.5, Java 21, MySQL (from Phase 2) |
 
+## How Gitanjali works
+
+Gitanjali is one teacher, Geeta, with no studio:
+
+- **Home classes** for children (under 13): Geeta visits homes across Chennai. Admin › Settings › *Areas for home classes* lists the neighbourhoods; leave it empty to say "across Chennai".
+- **Online classes** on live video call for every age.
+- Every class has an **online fee** and an optional **home fee** (empty = online only, e.g. Zumba). Students have a mode, and monthly fees follow it unless a fee override is set.
+- **Choreography** for weddings and sangeet, events, schools and colleges: the `/choreography` page sends a *choreography* lead (event type, date, group size, place). Price on request.
+
+Batches remain in the admin for grouping attendance; the public site no longer shows a timetable.
+
 ## Run locally
 
 Website:
@@ -61,7 +72,7 @@ Tables: `programs`, `batches`, `leads` (status NEW → CONTACTED → TRIAL_BOOKE
 | Students | Search and filter, add / edit, fee override, attendance % for the last 30 days |
 | Attendance | Today's classes, tap Present / Absent per student, built for the phone |
 | Batches | Timings, capacity, live seats left, hide from the website |
-| Website: Classes, Teachers, Reviews, FAQs, Events, Gallery | Edit what the landing pages show, with photo uploads |
+| Website: Classes (online and home fee), Reviews, FAQs, Events, Gallery | Edit what the landing pages show, with photo uploads |
 | Settings | Phone, WhatsApp number, address, admission fee, offer banner, hero photos, headline numbers, change password |
 
 Security: bcrypt-hashed password, signed session token in an httpOnly `SameSite=Strict` cookie (`COOKIE_SECURE=true` in production), 5 sign-in attempts per 15 minutes, CORS allowlist, uploads checked by file content.
@@ -97,7 +108,7 @@ Everything runs on one Linux server with Docker (2 GB RAM is enough) from `deplo
    cp .env.example .env     # fill in DOMAIN, passwords, ADMIN_*, RAZORPAY_* (see comments)
    docker compose up -d --build
    ```
-3. Open `https://<domain>/admin`, sign in, change the password, and fill in Settings, classes, batches, teachers and photos.
+3. Open `https://<domain>/admin`, sign in, change the password, and fill in Settings (phone, WhatsApp, areas for home classes), class fees and photos.
 4. Razorpay (live keys in `.env`): add the webhook `https://<domain>/api/public/razorpay/webhook` with events `order.paid`, `payment_link.paid`, `payment_link.expired`, `payment_link.cancelled`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. Run `docker compose up -d` after changing `.env`.
 5. Backups: add `deploy/backup.sh` to cron (instructions in the file). It saves the database and uploaded photos daily for 14 days; copy them off the server as well.
 
@@ -107,7 +118,7 @@ Performance notes: landing pages are prerendered and refreshed from the CMS abou
 
 ## Where to change content (Phase 1)
 
-All text, prices, batches, teachers, reviews and FAQs live in `gitanjali-web/src/content/site.ts`.
+Fallback text, prices, reviews and FAQs live in `gitanjali-web/src/content/site.ts`; the live values come from the admin.
 Phone, WhatsApp number and address are in the `academy` object at the top: **replace the placeholders before going live**.
 To add a real photo, pass `src="/images/your-photo.jpg"` to the matching `PhotoSlot` and put the file in `gitanjali-web/public/images/`.
 

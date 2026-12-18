@@ -4,7 +4,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { api, useApi } from "@/lib/admin-api";
-import { LEAD_STATUSES, type BatchAdmin, type Lead, type LeadStatus, type Paged, type ProgramAdmin } from "@/lib/admin-types";
+import {
+  LEAD_STATUSES,
+  MODE_LABEL,
+  type BatchAdmin,
+  type Lead,
+  type LeadStatus,
+  type ModeUpper,
+  type Paged,
+  type ProgramAdmin,
+} from "@/lib/admin-types";
 import {
   Badge,
   Button,
@@ -65,7 +74,9 @@ function Leads() {
   const path = useMemo(() => {
     const sp = new URLSearchParams({ page: String(page), size: "25" });
     if (status) sp.set("status", status);
-    if (style) sp.set("style", style);
+    // "choreography" is an enquiry type, not a style
+    if (style === "choreography") sp.set("intent", "CHOREOGRAPHY");
+    else if (style) sp.set("style", style);
     if (query) sp.set("q", query);
     return `/api/admin/leads?${sp}`;
   }, [status, style, query, page]);
@@ -75,7 +86,7 @@ function Leads() {
 
   return (
     <>
-      <PageHeader title="Leads" description="Trial bookings and admission requests from the website." />
+      <PageHeader title="Leads" description="Trial bookings, admission requests and choreography enquiries from the website." />
 
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {[{ value: "", label: "All" }, ...LEAD_STATUSES].map((s) => (
@@ -94,10 +105,11 @@ function Leads() {
 
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_200px]">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or phone" aria-label="Search leads" className={inputCls} />
-        <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Style" className={inputCls}>
-          <option value="">Classical and freestyle</option>
-          <option value="classical">Classical</option>
-          <option value="freestyle">Freestyle</option>
+        <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Kind of enquiry" className={inputCls}>
+          <option value="">All enquiries</option>
+          <option value="classical">Classical classes</option>
+          <option value="freestyle">Freestyle classes</option>
+          <option value="choreography">Choreography</option>
         </select>
       </div>
 
@@ -121,9 +133,13 @@ function Leads() {
                     <span className="text-sm text-zinc-600">{prettyPhone(l.phone)}</span>
                   </span>
                   <span className="text-sm text-zinc-700">
-                    {l.programName ?? "No class chosen"}
+                    {l.intent === "CHOREOGRAPHY"
+                      ? `Choreography: ${l.eventType ?? "event"}`
+                      : `${l.programName ?? "No class chosen"}${l.mode ? `, ${MODE_LABEL[l.mode].toLowerCase()}` : ""}`}
                     <span className="block text-zinc-500">
-                      {l.paidAmount ? (
+                      {l.intent === "CHOREOGRAPHY" ? (
+                        l.eventDate ? `On ${fmtDate(l.eventDate)}` : "Date not fixed"
+                      ) : l.paidAmount ? (
                         <span className="font-semibold text-emerald-800">Paid {rupee(l.paidAmount)} online</span>
                       ) : l.intent === "ADMISSION" ? (
                         "Wants to enrol"
@@ -248,7 +264,10 @@ function LeadBody({
     }
   }
 
-  const waText = `Hi ${shown.name.split(" ")[0]}, this is Gitanjali Dance Academy. Thanks for your interest in ${shown.programName ?? "our classes"}!`;
+  const choreo = shown.intent === "CHOREOGRAPHY";
+  const waText = `Hi ${shown.name.split(" ")[0]}, this is Geeta from Gitanjali Dance Academy. Thanks for your interest in ${
+    choreo ? "choreography" : (shown.programName ?? "my classes")
+  }!`;
 
   return (
         <div className="space-y-5">
@@ -262,15 +281,29 @@ function LeadBody({
           </div>
 
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg bg-zinc-50 p-4 text-sm sm:grid-cols-3">
-            <Info label="Wants">{shown.intent === "ADMISSION" ? "To enrol" : "Free trial"}</Info>
+            <Info label="Wants">
+              {choreo ? `Choreography, ${shown.eventType ?? "event"}` : shown.intent === "ADMISSION" ? "To enrol" : "Free trial"}
+            </Info>
             {shown.paidAmount != null && shown.paidAmount > 0 && (
               <Info label="Paid online">
                 <span className="font-semibold text-emerald-800">{rupee(shown.paidAmount)}</span>, {fmtDateTime(shown.paidAt)}
               </Info>
             )}
-            <Info label="For">{shown.ageGroup}</Info>
-            <Info label="Style">{shown.style === "CLASSICAL" ? "Classical" : "Freestyle"}</Info>
-            <Info label="Preferred batch">{shown.batchPref ?? "Not chosen"}</Info>
+            {choreo ? (
+              <>
+                <Info label="Event date">{shown.eventDate ? fmtDate(shown.eventDate) : "Not fixed"}</Info>
+                <Info label="Dancers">{shown.groupSize ?? "Not sure"}</Info>
+                <Info label="Where">{shown.eventPlace ?? "Not given"}</Info>
+                <Info label="Songs or ideas">{shown.batchPref ?? "None given"}</Info>
+              </>
+            ) : (
+              <>
+                <Info label="For">{shown.ageGroup}</Info>
+                <Info label="Where">{shown.mode ? MODE_LABEL[shown.mode] : "Not chosen"}</Info>
+                {shown.style && <Info label="Style">{shown.style === "CLASSICAL" ? "Classical" : "Freestyle"}</Info>}
+                <Info label="Preferred time">{shown.batchPref ?? "Flexible"}</Info>
+              </>
+            )}
             <Info label="Received">{fmtDateTime(shown.createdAt)}</Info>
             <Info label="Came from">
               {[shown.utmSource, shown.utmMedium, shown.utmCampaign].filter(Boolean).join(" / ") || shown.source}
@@ -289,6 +322,7 @@ function LeadBody({
                 ))}
               </select>
             </Field>
+            {!choreo && (
             <Field label="Class">
               <select value={form.programId} onChange={(e) => setForm({ ...form, programId: e.target.value })} className={inputCls}>
                 <option value="">Not chosen</option>
@@ -299,6 +333,7 @@ function LeadBody({
                 ))}
               </select>
             </Field>
+            )}
             <Field label="Follow up on">
               <input type="date" value={form.followUpOn} onChange={(e) => setForm({ ...form, followUpOn: e.target.value })} className={inputCls} />
             </Field>
@@ -318,7 +353,7 @@ function LeadBody({
             <Button onClick={save} disabled={saving}>
               {saving ? "Saving…" : "Save changes"}
             </Button>
-            {shown.status !== "ENROLLED" && (
+            {shown.status !== "ENROLLED" && !choreo && (
               <Button variant="secondary" onClick={() => setConverting((c) => !c)}>
                 Enrol as student
               </Button>
@@ -365,6 +400,7 @@ function ConvertForm({
   const [joinedOn, setJoinedOn] = useState(todayIso());
   const [fee, setFee] = useState("");
   const [guardian, setGuardian] = useState("");
+  const [mode, setMode] = useState<ModeUpper>(lead.mode ?? "ONLINE");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -376,7 +412,7 @@ function ConvertForm({
     setErr(null);
     try {
       const r = await api<{ studentId: number }>(`/api/admin/leads/${lead.id}/convert`, {
-        body: { batchId: batchId ? Number(batchId) : null, joinedOn, monthlyFee: fee ? Number(fee) : null, guardianName: guardian },
+        body: { batchId: batchId ? Number(batchId) : null, joinedOn, monthlyFee: fee ? Number(fee) : null, guardianName: guardian, mode },
       });
       onDone(r.studentId);
     } catch (e) {
@@ -399,13 +435,19 @@ function ConvertForm({
             ))}
           </select>
         </Field>
+        <Field label="Classes">
+          <select value={mode} onChange={(e) => setMode(e.target.value as ModeUpper)} className={inputCls}>
+            <option value="HOME">At home</option>
+            <option value="ONLINE">Online</option>
+          </select>
+        </Field>
         <Field label="Joined on">
           <input type="date" value={joinedOn} onChange={(e) => setJoinedOn(e.target.value)} className={inputCls} />
         </Field>
         <Field label="Parent or guardian name" hint="For children">
           <input value={guardian} onChange={(e) => setGuardian(e.target.value)} className={inputCls} />
         </Field>
-        <Field label="Monthly fee override" hint="Leave empty to use the class fee">
+        <Field label="Monthly fee override" hint="Leave empty to use the class fee for home or online">
           <input type="number" min={0} inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value)} className={inputCls} />
         </Field>
       </div>

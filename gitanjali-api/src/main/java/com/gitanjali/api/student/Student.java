@@ -1,5 +1,6 @@
 package com.gitanjali.api.student;
 
+import com.gitanjali.api.common.ClassMode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -38,6 +39,10 @@ public class Student {
 
     @Column(name = "program_id", nullable = false, length = 40)
     private String programId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ClassMode mode = ClassMode.ONLINE;
 
     @Column(name = "batch_id")
     private Long batchId;
@@ -84,6 +89,8 @@ public class Student {
     public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
     public String getProgramId() { return programId; }
     public void setProgramId(String programId) { this.programId = programId; }
+    public ClassMode getMode() { return mode; }
+    public void setMode(ClassMode mode) { this.mode = mode; }
     public Long getBatchId() { return batchId; }
     public void setBatchId(Long batchId) { this.batchId = batchId; }
     public LocalDate getJoinedOn() { return joinedOn; }

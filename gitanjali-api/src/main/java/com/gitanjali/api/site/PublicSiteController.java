@@ -67,6 +67,7 @@ public class PublicSiteController {
             m.put("levels", AdminProgramController.levels(json, p.getLevels()));
             m.put("imageUrl", p.getImageUrl());
             m.put("monthlyFee", p.getMonthlyFee());
+            m.put("homeFee", p.getHomeFee());
             return m;
         }).toList());
 

@@ -1,21 +1,27 @@
 /**
- * Site content for Phase 1.
- * Everything here is PLACEHOLDER content. In Phase 3 this moves into the
- * admin CMS (Spring Boot API) and these values become fallbacks.
+ * Built-in site content. The live values come from the admin CMS (Spring Boot API);
+ * these are the fallbacks used when the API is not configured or not reachable.
+ *
+ * Gitanjali is one teacher, Geeta, with no studio: she visits homes across Chennai to teach
+ * children, teaches everyone else live on video call, and choreographs weddings, events,
+ * schools and colleges.
  */
 
 export type Style = "classical" | "freestyle";
+export type ClassMode = "home" | "online";
 
 export const academy = {
   name: "Gitanjali Dance Academy",
   shortName: "Gitanjali",
-  // TODO(real data): replace with the academy's real details
+  teacher: "Geeta",
+  // TODO(real data): replace with the real phone and WhatsApp number
   phoneDisplay: "+91 90000 00000",
   phoneHref: "tel:+919000000000",
   whatsappNumber: "919000000000", // digits only, with country code
   email: "hello@gitanjalidance.example",
-  address: "12 Example Road, Your City 400001",
-  mapUrl: "https://maps.google.com/?q=Gitanjali+Dance+Academy",
+  city: "Chennai",
+  /** Neighbourhoods Geeta visits for home classes. Empty: "across Chennai". */
+  homeAreas: [] as string[],
   hours: "Mon to Sat, 7 am to 9 pm",
   instagram: "https://www.instagram.com/gitanjaliofficial_/",
   youtube: "https://youtube.com/",
@@ -28,7 +34,10 @@ export type Program = {
   summary: string;
   ages: string;
   levels: string[];
+  /** Monthly fee for live video-call classes. */
   monthlyFee: number;
+  /** Monthly fee when Geeta teaches at home. null: online only. */
+  homeFee: number | null;
   imageUrl?: string | null;
 };
 
@@ -38,20 +47,22 @@ export const programs: Program[] = [
     style: "classical",
     name: "Bharatanatyam",
     summary:
-      "Adavus, hastas and abhinaya in the Pandanallur tradition, taught in small batches so every student is corrected by name.",
+      "Adavus, hastas and abhinaya in the Pandanallur tradition, taught one student or one small group at a time, so every mistake is corrected by name.",
     ages: "Ages 5 and up",
     levels: ["Foundation", "Intermediate", "Advanced", "Arangetram preparation"],
     monthlyFee: 2000,
+    homeFee: 3000,
   },
   {
     id: "kathak",
     style: "classical",
     name: "Kathak",
     summary:
-      "Tatkaar, chakkars and storytelling from the Lucknow gharana, with live tabla accompaniment once a month.",
+      "Tatkaar, chakkars and storytelling from the Lucknow gharana, counted out bol by bol until the footwork is clean.",
     ages: "Ages 6 and up",
     levels: ["Prarambhik", "Praveshika", "Madhyama", "Visharad"],
     monthlyFee: 2000,
+    homeFee: 3000,
   },
   {
     id: "hiphop",
@@ -59,8 +70,9 @@ export const programs: Program[] = [
     name: "Hip-hop",
     summary: "Grooves, foundations, freestyle and choreography. Build your own style, then battle with it.",
     ages: "Ages 8 and up",
-    levels: ["Beginner", "Intermediate", "Crew"],
+    levels: ["Beginner", "Intermediate", "Advanced"],
     monthlyFee: 1800,
+    homeFee: 2800,
   },
   {
     id: "contemporary",
@@ -70,6 +82,7 @@ export const programs: Program[] = [
     ages: "Ages 10 and up",
     levels: ["Beginner", "Intermediate"],
     monthlyFee: 1800,
+    homeFee: 2800,
   },
   {
     id: "bollywood",
@@ -79,72 +92,72 @@ export const programs: Program[] = [
     ages: "All ages",
     levels: ["Kids", "Teens", "Adults"],
     monthlyFee: 1500,
+    homeFee: 2500,
   },
   {
     id: "zumba",
     style: "freestyle",
     name: "Zumba & dance fitness",
-    summary: "An hour of cardio that feels like a party. No dance experience needed.",
+    summary:
+      "Forty-five minutes of cardio that feels like a party, live on video call from your living room. No dance experience needed.",
     ages: "Adults",
     levels: ["Open level"],
     monthlyFee: 1200,
+    homeFee: null,
   },
 ];
 
-export type Batch = {
-  id?: number;
-  programId: string;
-  days: string;
-  time: string;
-  group: string;
-  seatsLeft: number;
-};
-
-export const batches: Batch[] = [
-  { programId: "bharatanatyam", days: "Mon, Wed, Fri", time: "5:00 to 6:00 pm", group: "Kids 5 to 9", seatsLeft: 4 },
-  { programId: "bharatanatyam", days: "Mon, Wed, Fri", time: "6:15 to 7:30 pm", group: "Teens and adults", seatsLeft: 6 },
-  { programId: "bharatanatyam", days: "Sat, Sun", time: "8:00 to 10:00 am", group: "Weekend, all ages", seatsLeft: 2 },
-  { programId: "kathak", days: "Tue, Thu", time: "5:00 to 6:15 pm", group: "Kids 6 to 12", seatsLeft: 5 },
-  { programId: "kathak", days: "Tue, Thu, Sat", time: "6:30 to 7:45 pm", group: "Teens and adults", seatsLeft: 3 },
-  { programId: "hiphop", days: "Mon, Wed", time: "6:00 to 7:00 pm", group: "Kids 8 to 13", seatsLeft: 5 },
-  { programId: "hiphop", days: "Tue, Thu", time: "7:30 to 9:00 pm", group: "Teens and adults", seatsLeft: 7 },
-  { programId: "contemporary", days: "Sat", time: "4:00 to 6:00 pm", group: "Ages 10 and up", seatsLeft: 6 },
-  { programId: "bollywood", days: "Fri, Sun", time: "5:00 to 6:00 pm", group: "Kids and teens", seatsLeft: 8 },
-  { programId: "bollywood", days: "Sat", time: "11:00 am to 12:30 pm", group: "Adults", seatsLeft: 9 },
-  { programId: "zumba", days: "Mon to Fri", time: "7:00 to 8:00 am", group: "Adults", seatsLeft: 10 },
-];
+/** Times a family can ask for. Geeta fixes the slot with them on WhatsApp. */
+export const preferredTimes = ["Weekday mornings", "Weekday evenings", "Weekend mornings", "Weekend evenings"];
 
 export const fees = {
   admission: 1000,
   trialNote: "Your first class is free. No payment until you decide to join.",
 };
 
-export type Teacher = { name: string; role: string; style: Style; bio: string; photo?: string };
+/** How the two kinds of class work, shown on both landing pages. */
+export const classModes = {
+  home: {
+    title: "At your home",
+    who: "For children",
+    points: [
+      "Geeta comes to your home at a fixed time each week.",
+      "Siblings or friends from the same building can share the class.",
+      "All you need is a clear patch of floor.",
+    ],
+  },
+  online: {
+    title: "On video call",
+    who: "For every age, anywhere",
+    points: [
+      "A live class on Google Meet or WhatsApp video, never a recording.",
+      "Geeta watches and corrects you as you dance.",
+      "Prop the phone or laptop where your feet are in view.",
+    ],
+  },
+};
 
-export const teachers: Teacher[] = [
+export const choreography = [
   {
-    name: "Guru Name Here",
-    role: "Founder and Bharatanatyam guru",
-    style: "classical",
-    bio: "Trained for over two decades under senior gurus and has presented more than forty arangetrams. Replace with the real bio from the admin panel.",
+    id: "wedding",
+    title: "Weddings and sangeet",
+    detail:
+      "Couple entries, family numbers and a full sangeet set. Geeta teaches the steps at your home or on video call, so relatives in other cities can learn too.",
   },
   {
-    name: "Kathak Teacher",
-    role: "Kathak faculty, Lucknow gharana",
-    style: "classical",
-    bio: "Visharad in Kathak with a decade of stage work across festivals. Replace with the real bio.",
+    id: "event",
+    title: "Events and functions",
+    detail: "Birthdays, anniversaries, society and corporate events. One song or a full programme, set to your music.",
   },
   {
-    name: "Crew Lead",
-    role: "Hip-hop and choreography",
-    style: "freestyle",
-    bio: "Battle dancer and choreographer for college fests and music videos. Replace with the real bio.",
+    id: "school",
+    title: "Schools",
+    detail: "Annual day, independence day and inter-school competitions. Classical, folk or film, for any class size.",
   },
   {
-    name: "Fitness Coach",
-    role: "Zumba and Bollywood",
-    style: "freestyle",
-    bio: "Licensed Zumba instructor who has run morning batches for six years. Replace with the real bio.",
+    id: "college",
+    title: "Colleges",
+    detail: "Culturals, fest competitions and flash mobs, with formations that read well from the back of an auditorium.",
   },
 ];
 
@@ -153,26 +166,26 @@ export type Testimonial = { quote: string; name: string; detail: string; style: 
 export const testimonials: Testimonial[] = [
   {
     quote:
-      "My daughter was shy on stage. After two years here she performed her first solo at the annual day without looking at the wings once.",
+      "My daughter was shy on stage. After two years with Geeta she performed her first solo at the annual day without looking at the wings once.",
     name: "Parent name",
     detail: "Mother of a Bharatanatyam student",
     style: "classical",
   },
   {
     quote:
-      "They prepared me properly for my Praveshika exam. Every Saturday we did a full mock with tabla. I passed with distinction.",
+      "Geeta prepared me for my Praveshika exam over video calls, with a full mock every Saturday. I passed with distinction.",
     name: "Student name",
     detail: "Kathak student, age 16",
     style: "classical",
   },
   {
-    quote: "Came for one trial class, stayed for three years. The crew is family now.",
-    name: "Student name",
-    detail: "Hip-hop crew member",
+    quote: "Geeta comes home twice a week and my son now choreographs his own routines for every family function.",
+    name: "Parent name",
+    detail: "Parent of a hip-hop student, age 10",
     style: "freestyle",
   },
   {
-    quote: "The 7 am Zumba batch is the best part of my day. I have lost 6 kg and never missed a Monday.",
+    quote: "Morning Zumba on video call is the best part of my day. I have lost 6 kg without leaving the house.",
     name: "Member name",
     detail: "Zumba member",
     style: "freestyle",
@@ -184,7 +197,17 @@ export type Faq = { q: string; a: string; style: Style | "both" };
 export const faqs: Faq[] = [
   {
     q: "Is the trial class really free?",
-    a: "Yes. Pick a batch, come for one full class, and decide afterwards. There is no payment and no obligation.",
+    a: "Yes. Geeta takes one full class at your home or on video call, and you decide afterwards. There is no payment and no obligation.",
+    style: "both",
+  },
+  {
+    q: "Do you come to our home?",
+    a: "For children, yes. Geeta visits homes across Chennai. Siblings or neighbours can share the class. Adults and students outside Chennai learn on video call.",
+    style: "both",
+  },
+  {
+    q: "How do online classes work?",
+    a: "A live video call on Google Meet or WhatsApp at a fixed time each week. Keep a clear patch of floor and the phone or laptop where Geeta can see your feet.",
     style: "both",
   },
   {
@@ -194,27 +217,32 @@ export const faqs: Faq[] = [
   },
   {
     q: "Do you prepare students for exams?",
-    a: "Yes. We prepare students for recognised Bharatanatyam and Kathak grade exams, with mock exams before every session.",
+    a: "Yes. Geeta prepares students for recognised Bharatanatyam and Kathak grade exams, with mock exams before every session.",
     style: "classical",
   },
   {
     q: "When can a student do an arangetram?",
-    a: "Usually after six to eight years of regular training. The guru decides with the family once the student is ready.",
+    a: "Usually after six to eight years of regular training. Geeta decides with the family once the student is ready.",
     style: "classical",
   },
   {
     q: "I have never danced. Can I join?",
-    a: "Yes. Every style has a beginner batch, and most of our adult members started with zero experience.",
+    a: "Yes. Every style starts from the basics, and most adults who join online started with zero experience.",
     style: "freestyle",
   },
   {
     q: "What do I wear?",
-    a: "Loose clothes you can move in and clean indoor sneakers. Bring a water bottle.",
+    a: "Loose clothes you can move in. Socks or bare feet indoors, and keep a water bottle close.",
     style: "freestyle",
   },
   {
+    q: "Do you choreograph weddings and events?",
+    a: "Yes. Sangeet and wedding dances, school annual days, college fests and corporate events. Send the date and group size and Geeta will reply with a plan and a price.",
+    style: "both",
+  },
+  {
     q: "How do I pay fees?",
-    a: "Online by UPI, card or netbanking, or at the studio. You get a receipt on WhatsApp either way.",
+    a: "Online by UPI, card or netbanking, or by UPI to Geeta directly. You get a receipt on WhatsApp either way.",
     style: "both",
   },
 ];
@@ -223,34 +251,28 @@ export const classicalPath = [
   { title: "Foundation", detail: "Posture, aramandi, basic adavus and the first hastas. About 1 to 2 years." },
   { title: "Intermediate", detail: "Full adavu sets, alarippu, jatiswaram and simple abhinaya. About 2 to 3 years." },
   { title: "Advanced", detail: "Varnam, padams and tillana, with grade exams along the way. About 2 to 3 years." },
-  { title: "Arangetram", detail: "A full solo margam on stage, prepared over a year with the guru." },
-];
-
-export const freestyleEvents = [
-  { name: "Summer showcase", when: "Every May", detail: "Every batch performs on a real stage with lights and sound." },
-  { name: "Monthly cypher", when: "Last Saturday", detail: "Open freestyle circle for students. Bring your friends." },
-  { name: "Inter-college battles", when: "Through the year", detail: "Our crew trains for and competes in city battles." },
+  { title: "Arangetram", detail: "A full solo margam on stage, prepared over a year with Geeta." },
 ];
 
 export const stats = {
   classical: [
-    { value: "18", label: "years of teaching" },
-    { value: "40+", label: "arangetrams presented" },
-    { value: "600+", label: "students trained" },
+    { value: "BA & MA", label: "in Bharatanatyam, University of Madras" },
+    { value: "Home", label: "classes for children across Chennai" },
+    { value: "Live", label: "video-call classes for every age" },
   ],
   freestyle: [
-    { value: "12", label: "batches a week" },
-    { value: "300+", label: "dancers in the crew" },
-    { value: "5", label: "styles under one roof" },
+    { value: "6", label: "styles, one teacher" },
+    { value: "Home", label: "classes for kids across Chennai" },
+    { value: "Live", label: "video-call classes for every age" },
   ],
 };
 
-export function programsFor(style: Style) {
-  return programs.filter((p) => p.style === style);
-}
-
-export function programName(id: string) {
-  return programs.find((p) => p.id === id)?.name ?? id;
+/** "home visits across Chennai" or "home visits in Adyar, Besant Nagar and Thiruvanmiyur". */
+export function serviceArea(a: { city: string; homeAreas: string[] }) {
+  const areas = a.homeAreas.filter(Boolean);
+  if (areas.length === 0) return `across ${a.city}`;
+  if (areas.length === 1) return `in ${areas[0]}, ${a.city}`;
+  return `in ${areas.slice(0, -1).join(", ")} and ${areas[areas.length - 1]}`;
 }
 
 export function whatsappLink(message: string, number: string = academy.whatsappNumber) {

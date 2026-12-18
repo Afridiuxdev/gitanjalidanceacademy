@@ -1,43 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AcademyLogo } from "@/components/shared/academy-logo";
 import { GeetaProfile } from "@/components/shared/geeta-profile";
-import { fees, rupees, type Batch } from "@/content/site";
+import { ClassModes } from "@/components/shared/class-modes";
+import { choreography, fees, rupees, serviceArea } from "@/content/site";
 import { EnquiryButton } from "@/components/shared/enquiry";
 import { FaqList, Gallery, OfferBanner, PhotoSlot, StickyCta, WhatsAppIcon, waHref } from "@/components/shared/ui";
-import { forStyle, getSiteData, nameOf, type SiteData } from "@/lib/site-data";
+import { forStyle, getSiteData, type SiteData } from "@/lib/site-data";
 import { mediaUrl } from "@/lib/api";
 import { JsonLd, businessJsonLd, faqJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Hip-hop, contemporary, Bollywood and Zumba classes",
   description:
-    "Freestyle dance classes for kids, teens and adults: hip-hop, contemporary, Bollywood and Zumba. Beginners welcome. Book a free trial class.",
+    "Hip-hop, contemporary, Bollywood and Zumba with Geeta: home classes for kids across Chennai, live video-call classes for teens and adults. Beginners welcome. Book a free trial class.",
   alternates: { canonical: "/freestyle" },
   openGraph: { url: "/freestyle", title: "Hip-hop, contemporary, Bollywood and Zumba classes | Gitanjali Dance Academy" },
 };
 
 const nav = [
   ["#styles", "Styles"],
-  ["#schedule", "Schedule"],
-  ["#crew", "Crew"],
+  ["#how", "Home or online"],
+  ["#geeta", "Geeta"],
   ["#prices", "Prices"],
   ["#faq", "FAQ"],
 ] as const;
 
 const progs = (d: SiteData) => d.programs.filter((p) => p.style === "freestyle");
-const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-
-/** "Mon, Wed" → [Mon, Wed]; "Mon to Fri" → [Mon … Fri] */
-function expandDays(days: string): string[] {
-  const range = days.match(/^(\w{3}) to (\w{3})$/);
-  if (range) {
-    const a = week.indexOf(range[1] as (typeof week)[number]);
-    const b = week.indexOf(range[2] as (typeof week)[number]);
-    return week.slice(a, b + 1);
-  }
-  return days.split(",").map((d) => d.trim());
-}
-
 const accent = ["border-magenta", "border-cyan"] as const;
 
 export default async function FreestylePage() {
@@ -52,9 +41,9 @@ export default async function FreestylePage() {
         <Hero d={d} />
         <Ticker d={d} />
         <Styles d={d} />
-        <Schedule d={d} />
+        <ClassModes d={d} style="freestyle" />
         <GeetaProfile style="freestyle" />
-        <Crew d={d} />
+        <Choreography d={d} />
         <Reviews d={d} />
         <Prices d={d} />
         <Gallery style="freestyle" items={d.gallery} />
@@ -76,8 +65,8 @@ function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-chalk/10 bg-void/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
-        <Link href="/" className="font-shoulders text-2xl font-black uppercase tracking-tight">
-          Gitanjali<span className="text-magenta">/freestyle</span>
+        <Link href="/">
+          <AcademyLogo />
         </Link>
         <nav aria-label="Freestyle" className="hidden items-center gap-7 font-semibold lg:flex">
           {nav.map(([href, label]) => (
@@ -85,6 +74,9 @@ function Header() {
               {label}
             </a>
           ))}
+          <Link href="/choreography" className="text-chalk/80 hover:text-cyan">
+            Choreography
+          </Link>
           <Link href="/classical" className="text-chalk/80 hover:text-cyan">
             Classical
           </Link>
@@ -111,6 +103,9 @@ function Header() {
                   {label}
                 </a>
               ))}
+              <Link href="/choreography" className="px-5 py-3 text-lg font-semibold hover:bg-concrete">
+                Choreography
+              </Link>
               <Link href="/classical" className="px-5 py-3 text-lg font-semibold hover:bg-concrete">
                 Classical classes
               </Link>
@@ -140,7 +135,8 @@ function Hero({ d }: { d: SiteData }) {
             Move loud.
           </h1>
           <p className="mt-6 max-w-[44ch] text-xl leading-relaxed text-chalk/85">
-            Dance classes for kids, teens and adults. Total beginners welcome, and your first class is free.
+            Geeta teaches kids at home across {d.academy.city}, and teens and adults live on video call. Total beginners
+            welcome, and your first class is free.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <EnquiryButton
@@ -154,7 +150,7 @@ function Hero({ d }: { d: SiteData }) {
               intent="admission"
               className="border-2 border-chalk px-7 py-4 text-lg font-bold uppercase tracking-wide transition-colors hover:border-cyan hover:text-cyan"
             >
-              Join the crew
+              Enrol now
             </EnquiryButton>
           </div>
           <a
@@ -180,7 +176,7 @@ function Hero({ d }: { d: SiteData }) {
             style="freestyle"
             priority
             src={mediaUrl(d.heroImages.freestyle)}
-            alt="Crew performing a hip-hop routine"
+            alt="A dancer mid-way through a hip-hop routine"
             className="scanlines aspect-[4/5] w-full border-4 border-chalk"
           />
           <span
@@ -195,7 +191,7 @@ function Hero({ d }: { d: SiteData }) {
 
 function Ticker({ d }: { d: SiteData }) {
   const words = progs(d).map((p) => p.name.replace(" & dance fitness", ""));
-  const run = [...words, "Battles", "Showcases", ...words, "Battles", "Showcases"];
+  const run = [...words, "Sangeet", "Annual day", ...words, "Sangeet", "Annual day"];
   return (
     <div className="-rotate-2 overflow-hidden border-y-4 border-void bg-magenta py-3 text-void" aria-hidden="true">
       <div className="ticker">
@@ -218,7 +214,7 @@ function Styles({ d }: { d: SiteData }) {
     <section id="styles" className="mx-auto max-w-7xl scroll-mt-20 px-6 py-20 md:py-28">
       <h2 className="font-shoulders text-5xl font-black uppercase md:text-7xl">Pick your style</h2>
       <p className="mt-4 max-w-[50ch] text-lg text-chalk/75">
-        Not sure which one? Book a trial and we will put you in the right batch.
+        Not sure which one? Book a trial and Geeta will help you choose.
       </p>
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {progs(d).map((p, i) => (
@@ -239,7 +235,13 @@ function Styles({ d }: { d: SiteData }) {
               </ul>
               <div className="mt-auto flex items-center justify-between gap-4 pt-8">
                 <span className="text-lg">
-                  {rupees(p.monthlyFee)} <span className="text-chalk/60">/ month</span>
+                  {rupees(p.monthlyFee)} <span className="text-chalk/60">online</span>
+                  {p.homeFee != null && (
+                    <>
+                      <br />
+                      {rupees(p.homeFee)} <span className="text-chalk/60">at home</span>
+                    </>
+                  )}
                 </span>
                 <EnquiryButton
                   style="freestyle"
@@ -257,83 +259,45 @@ function Styles({ d }: { d: SiteData }) {
   );
 }
 
-function ClassChip({ b, d }: { b: Batch; d: SiteData }) {
-  const i = progs(d).findIndex((p) => p.id === b.programId);
+function Choreography({ d }: { d: SiteData }) {
+  const events = forStyle(d.events, "freestyle");
   return (
-    <EnquiryButton
-      style="freestyle"
-      programId={b.programId}
-      className={`block w-full border-l-4 bg-concrete p-3 text-left transition-colors hover:bg-chalk hover:text-void ${accent[i % 2]}`}
-    >
-      <span className="block text-sm font-semibold text-current opacity-70">{b.time}</span>
-      <span className="block font-shoulders text-xl font-black uppercase">{nameOf(d, b.programId).split(" ")[0]}</span>
-      <span className="block text-sm opacity-80">{b.group}</span>
-    </EnquiryButton>
-  );
-}
-
-function Schedule({ d }: { d: SiteData }) {
-  const rows = d.batches.filter((b) => progs(d).some((p) => p.id === b.programId));
-  const byDay = week.map((d) => ({ day: d, list: rows.filter((b) => expandDays(b.days).includes(d)) }));
-  return (
-    <section id="schedule" className="scroll-mt-20 border-y border-chalk/10 bg-[#0a0a0a]">
-      <div className="mx-auto max-w-7xl px-6 py-20 md:py-28">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-shoulders text-5xl font-black uppercase md:text-7xl">The week</h2>
-          <p className="text-chalk/70">Tap any class to book a free trial in it.</p>
-        </div>
-        <div className="mt-12 grid gap-6 lg:grid-cols-7 lg:gap-3">
-          {byDay.map(({ day, list }) => (
-            <div key={day} className={list.length ? "" : "hidden lg:block"}>
-              <h3 className="border-b-2 border-chalk pb-2 font-shoulders text-2xl font-black uppercase">{day}</h3>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                {list.map((b) => (
-                  <ClassChip key={b.programId + b.time} b={b} d={d} />
-                ))}
-                {!list.length && <p className="text-sm text-chalk/40">Rest day</p>}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Crew({ d }: { d: SiteData }) {
-  const list = d.teachers.filter((t) => t.style === "freestyle");
-  return (
-    <section id="crew" className="mx-auto grid max-w-7xl scroll-mt-20 gap-16 px-6 py-20 md:py-28 lg:grid-cols-[1.4fr_1fr]">
+    <section className="mx-auto grid max-w-7xl gap-16 px-6 py-20 md:py-28 lg:grid-cols-[1.4fr_1fr]">
       <div>
-        <h2 className="font-shoulders text-5xl font-black uppercase md:text-7xl">Your coaches</h2>
-        <div className="mt-10 grid gap-10 sm:grid-cols-2">
-          {list.map((t, i) => (
-            <article key={t.name}>
-              <PhotoSlot
-                style="freestyle"
-                src={mediaUrl(t.photo)}
-                alt={`Portrait of ${t.name}`}
-                teacher
-                className={`aspect-square w-full border-4 ${i % 2 ? "rotate-1 border-cyan" : "-rotate-1 border-magenta"}`}
-              />
-              <h3 className="mt-5 font-shoulders text-3xl font-black uppercase">{t.name}</h3>
-              <p className="font-semibold text-cyan">{t.role}</p>
-              <p className="mt-2 leading-relaxed text-chalk/75">{t.bio}</p>
-            </article>
-          ))}
-        </div>
+        <h2 className="font-shoulders text-5xl font-black uppercase leading-[0.9] md:text-7xl">Sangeet coming up?</h2>
+        <p className="mt-5 max-w-[48ch] text-lg text-chalk/80">
+          Geeta choreographs weddings, events, school annual days and college fests. She sets the routine to your song and
+          teaches it at home or on video call, so family in other cities can learn it too.
+        </p>
+        <Link
+          href="/choreography"
+          className="mt-8 inline-block bg-cyan px-6 py-3.5 text-lg font-bold uppercase text-void hover:bg-magenta"
+        >
+          Plan a choreography
+        </Link>
       </div>
       <div>
-        <h2 className="font-shoulders text-5xl font-black uppercase md:text-7xl">On stage</h2>
-        <ul className="mt-10 divide-y divide-chalk/15 border-y border-chalk/15">
-          {forStyle(d.events, "freestyle").map((e) => (
-            <li key={e.name} className="py-6">
-              <p className="text-sm font-semibold text-magenta">{e.when}</p>
-              <h3 className="mt-1 font-shoulders text-3xl font-black uppercase">{e.name}</h3>
-              <p className="mt-1 text-chalk/75">{e.detail}</p>
+        <ul className="divide-y divide-chalk/15 border-y border-chalk/15">
+          {choreography.map((c) => (
+            <li key={c.id} className="py-5">
+              <h3 className="font-shoulders text-3xl font-black uppercase">{c.title}</h3>
             </li>
           ))}
         </ul>
+        {events.length > 0 && (
+          <>
+            <h3 className="mt-12 font-shoulders text-4xl font-black uppercase">On stage</h3>
+            <ul className="mt-4 divide-y divide-chalk/15 border-y border-chalk/15">
+              {events.map((e) => (
+                <li key={e.name} className="py-5">
+                  <p className="text-sm font-semibold text-magenta">{e.when}</p>
+                  <p className="mt-1 font-shoulders text-2xl font-black uppercase">{e.name}</p>
+                  <p className="mt-1 text-chalk/75">{e.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </section>
   );
@@ -364,30 +328,53 @@ function Prices({ d }: { d: SiteData }) {
         <div>
           <h2 className="font-shoulders text-5xl font-black uppercase md:text-7xl">Prices</h2>
           <p className="mt-5 max-w-[40ch] text-lg text-chalk/85">{fees.trialNote}</p>
-          <p className="mt-3 max-w-[40ch] text-chalk/65">Pay monthly by UPI, card or netbanking. Want two styles? Ask about combo pricing.</p>
+          <p className="mt-3 max-w-[40ch] text-chalk/65">
+            Home classes cost more because Geeta travels to you. Pay monthly by UPI, card or netbanking. Want two styles? Ask
+            about combo pricing.
+          </p>
         </div>
         <div>
-          <dl className="border-t-2 border-chalk">
-            {progs(d).map((p) => (
-              <div key={p.id} className="flex items-baseline justify-between gap-4 border-b border-chalk/15 py-4">
-                <dt className="font-shoulders text-3xl font-black uppercase">{p.name}</dt>
-                <dd className="shrink-0 text-lg">
-                  {rupees(p.monthlyFee)} <span className="text-chalk/60">/ month</span>
-                </dd>
-              </div>
-            ))}
-            <div className="flex items-baseline justify-between gap-4 border-b border-chalk/15 py-4">
-              <dt className="text-lg">Admission, one time</dt>
-              <dd className="text-lg">{rupees(d.academy.admissionFee)}</dd>
-            </div>
-          </dl>
+          <table className="w-full border-collapse border-t-2 border-chalk text-left">
+            <caption className="sr-only">Monthly fees, online and at home</caption>
+            <thead>
+              <tr className="border-b border-chalk/15 text-sm font-semibold text-chalk/65">
+                <th scope="col" className="py-3">
+                  <span className="sr-only">Style</span>
+                </th>
+                <th scope="col" className="py-3 text-right">Online</th>
+                <th scope="col" className="py-3 pl-4 text-right">At home</th>
+              </tr>
+            </thead>
+            <tbody>
+              {progs(d).map((p) => (
+                <tr key={p.id} className="border-b border-chalk/15">
+                  <th scope="row" className="py-4 font-shoulders text-2xl font-black uppercase sm:text-3xl">
+                    {p.name}
+                  </th>
+                  <td className="py-4 text-right text-lg">{rupees(p.monthlyFee)}</td>
+                  <td className="py-4 pl-4 text-right text-lg">
+                    {p.homeFee != null ? rupees(p.homeFee) : <span className="text-chalk/55">Online only</span>}
+                  </td>
+                </tr>
+              ))}
+              <tr className="border-b border-chalk/15">
+                <th scope="row" className="py-4 text-lg font-normal">
+                  Admission, one time
+                </th>
+                <td colSpan={2} className="py-4 text-right text-lg">
+                  {rupees(d.academy.admissionFee)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-2 text-sm text-chalk/55">Fees are per month.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <EnquiryButton
               style="freestyle"
               intent="admission"
               className="flex-1 bg-magenta px-6 py-4 text-lg font-bold uppercase text-void hover:bg-cyan"
             >
-              Join the crew
+              Enrol now
             </EnquiryButton>
             <EnquiryButton
               style="freestyle"
@@ -425,7 +412,8 @@ function Closing({ d }: { d: SiteData }) {
           </div>
         </div>
         <address className="space-y-3 text-lg font-semibold not-italic">
-          <p>{d.academy.address}</p>
+          <p>Kids at home {serviceArea(d.academy)}</p>
+          <p>Video call from anywhere</p>
           <p>{d.academy.hours}</p>
           <p>
             <a href={d.academy.phoneHref} className="underline-offset-4 hover:underline">
@@ -433,9 +421,9 @@ function Closing({ d }: { d: SiteData }) {
             </a>
           </p>
           <p>
-            <a href={d.academy.mapUrl} target="_blank" rel="noopener" className="underline underline-offset-4">
-              Get directions
-            </a>
+            <Link href="/choreography" className="underline underline-offset-4">
+              Wedding and event choreography
+            </Link>
           </p>
         </address>
       </div>
@@ -453,6 +441,9 @@ function Footer({ d }: { d: SiteData }) {
         <p className="flex gap-5">
           <Link href="/classical" className="hover:text-cyan">
             Classical classes
+          </Link>
+          <Link href="/choreography" className="hover:text-cyan">
+            Choreography
           </Link>
           <a href={d.academy.instagram} target="_blank" rel="noopener" className="hover:text-cyan">
             Instagram

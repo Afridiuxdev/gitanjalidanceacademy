@@ -1,5 +1,9 @@
 export type LeadStatus = "NEW" | "CONTACTED" | "TRIAL_BOOKED" | "TRIAL_DONE" | "ENROLLED" | "LOST";
 export type StyleUpper = "CLASSICAL" | "FREESTYLE";
+export type ModeUpper = "HOME" | "ONLINE";
+export type LeadIntent = "TRIAL" | "ADMISSION" | "CHOREOGRAPHY";
+
+export const MODE_LABEL: Record<ModeUpper, string> = { HOME: "At home", ONLINE: "Online" };
 
 export type Lead = {
   id: number;
@@ -9,8 +13,15 @@ export type Lead = {
   programId: string | null;
   programName: string | null;
   batchPref: string | null;
-  intent: "TRIAL" | "ADMISSION";
-  style: StyleUpper;
+  intent: LeadIntent;
+  /** Null for choreography enquiries. */
+  style: StyleUpper | null;
+  mode: ModeUpper | null;
+  /** Choreography only. */
+  eventType: string | null;
+  eventDate: string | null;
+  groupSize: string | null;
+  eventPlace: string | null;
   status: LeadStatus;
   source: string;
   page: string | null;
@@ -37,7 +48,10 @@ export type ProgramAdmin = {
   ages: string;
   levels: string[];
   imageUrl: string | null;
+  /** Online monthly fee. */
   monthlyFee: number;
+  /** Monthly fee at home; null when the class is online only. */
+  homeFee: number | null;
   sortOrder: number;
   active: boolean;
 };
@@ -67,6 +81,7 @@ export type Student = {
   dateOfBirth: string | null;
   programId: string;
   programName: string;
+  mode: ModeUpper;
   batchId: number | null;
   batchLabel: string | null;
   joinedOn: string;

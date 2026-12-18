@@ -68,7 +68,7 @@ public class FeeService {
             if (s.getJoinedOn() != null && YearMonth.from(s.getJoinedOn()).isAfter(month)) continue;
             if (invoices.existsByStudentIdAndKindAndPeriod(s.getId(), InvoiceKind.MONTHLY, period)) continue;
             Program p = progs.get(s.getProgramId());
-            int fee = s.getMonthlyFee() != null ? s.getMonthlyFee() : (p == null ? 0 : p.getMonthlyFee());
+            int fee = s.getMonthlyFee() != null ? s.getMonthlyFee() : (p == null ? 0 : p.feeFor(s.getMode()));
             if (fee <= 0) continue;
             FeeInvoice i = new FeeInvoice();
             i.setStudentId(s.getId());

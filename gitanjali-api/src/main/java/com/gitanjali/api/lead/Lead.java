@@ -1,5 +1,6 @@
 package com.gitanjali.api.lead;
 
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.common.Style;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -41,9 +42,25 @@ public class Lead {
     @Column(nullable = false)
     private LeadIntent intent;
 
+    /** Null for choreography enquiries, which are not about one style. */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Style style;
+
+    @Enumerated(EnumType.STRING)
+    private ClassMode mode;
+
+    /** Choreography only: wedding, event, school or college. */
+    @Column(name = "event_type", length = 40)
+    private String eventType;
+
+    @Column(name = "event_date")
+    private LocalDate eventDate;
+
+    @Column(name = "group_size", length = 40)
+    private String groupSize;
+
+    @Column(name = "event_place", length = 120)
+    private String eventPlace;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -96,6 +113,16 @@ public class Lead {
         updatedAt = Instant.now();
     }
 
+    public ClassMode getMode() { return mode; }
+    public void setMode(ClassMode mode) { this.mode = mode; }
+    public String getEventType() { return eventType; }
+    public void setEventType(String eventType) { this.eventType = eventType; }
+    public LocalDate getEventDate() { return eventDate; }
+    public void setEventDate(LocalDate eventDate) { this.eventDate = eventDate; }
+    public String getGroupSize() { return groupSize; }
+    public void setGroupSize(String groupSize) { this.groupSize = groupSize; }
+    public String getEventPlace() { return eventPlace; }
+    public void setEventPlace(String eventPlace) { this.eventPlace = eventPlace; }
     public Long getId() { return id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

@@ -6,6 +6,7 @@ import com.gitanjali.api.lead.CreateLeadRequest;
 import com.gitanjali.api.lead.Lead;
 import com.gitanjali.api.lead.LeadRepository;
 import com.gitanjali.api.lead.LeadService;
+import com.gitanjali.api.common.ClassMode;
 import com.gitanjali.api.program.Program;
 import com.gitanjali.api.program.ProgramRepository;
 import java.time.Instant;
@@ -55,19 +56,22 @@ public class AdmissionService {
                 .filter(Program::isActive)
                 .orElseThrow(() -> new IllegalArgumentException("That class is not open for admission."));
         int admissionFee = settings.admissionFee();
-        int firstMonth = program.getMonthlyFee();
+        ClassMode mode = ClassMode.parse(req.mode());
+        if (mode == null) throw new IllegalArgumentException("Choose home or online classes.");
+        int firstMonth = program.feeFor(mode);
         int amount = admissionFee + firstMonth;
         if (amount <= 0) throw new IllegalArgumentException("Fees for this class are not set yet. Message us on WhatsApp.");
 
         CreateLeadRequest admission = new CreateLeadRequest(req.name(), req.phone(), req.ageGroup(), req.programId(),
                 req.batch(), "admission", req.style(), req.source(), req.page(), req.utmSource(), req.utmMedium(),
-                req.utmCampaign(), null);
+                req.utmCampaign(), null, mode.name());
         Lead lead = leadService.submit(admission).lead();
 
         Map<String, Object> breakdown = new LinkedHashMap<>();
         breakdown.put("admissionFee", admissionFee);
         breakdown.put("firstMonth", firstMonth);
         breakdown.put("programId", program.getId());
+        breakdown.put("mode", mode.name());
 
         Payment p = new Payment();
         p.setPurpose(PaymentPurpose.ADMISSION);
